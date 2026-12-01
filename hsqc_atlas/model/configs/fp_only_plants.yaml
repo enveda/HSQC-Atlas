@@ -1,0 +1,19 @@
+# Pretraining of the paper model: encoder and fingerprint head (no decoder, no shift jitter), on the simulated
+# spectra of the COCONUT plant molecules only (`data.simulated_subset`, stored by `hsqc-model add-simulated-subset`).
+# The step count is a ceiling; the run stops when the validation loss has not improved for six checkpoints.
+run_name: fp_only_plants_v1
+steps: 150000
+learning_rate: 3.0e-4
+warmup_steps: 2000
+decoder_weight: 0.0
+monitor: sim_val
+eval_every: 5000
+early_stopping_patience: 6
+batch:
+  batch_size: 256
+  experimental_fraction: 0.0
+  simulated_augmentation:
+    jitter: false
+data:
+  simulated_splits: [sim_train]
+  simulated_subset: coconut_plants

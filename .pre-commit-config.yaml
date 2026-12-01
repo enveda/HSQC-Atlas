@@ -1,0 +1,11 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files     # data tables over 1 MB stay out of git
+        args: ["--maxkb=1024"]
+      - id: check-merge-conflict
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.8.1
+    hooks:
+      - id: nbstripout                  # notebooks are committed with outputs cleared

@@ -1,0 +1,329 @@
+# The rows of the model section of the paper on `test_scaffold`: the split of the paper's model figure
+# (compounds whose scaffold is held out from all training).
+# Same ids as `paper_rows.yaml`; the known-compound rows are the same tables, because the hold-out of known
+# compounds is not a split. A test split is scored once, after every setting is fixed, and nothing is chosen from it:
+#   hsqc-model paper-score --manifest <this file> --with-test-splits
+#   hsqc-model paper-summary --manifest <this file> --output data/model/paper_section_test_scaffold
+#   hsqc-model paper-figure --folder data/model/paper_section_test_scaffold
+# The model figure of the paper is drawn from these rows.
+rows:
+- id: ft_sim_corr
+  label: fine-tuned, simulated references, corrected
+  run: paper_fp_ft_plants_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: uses
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 23781
+    training_molecules: 19658
+- id: ft_sim_raw
+  label: fine-tuned, simulated references, uncorrected
+  run: paper_fp_ft_plants_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: false
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: uses
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 23781
+    training_molecules: 19658
+- id: ft_meas_corr
+  label: fine-tuned, simulated and measured references, corrected
+  run: paper_fp_ft_plants_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: true
+  measured_references: true
+  peak_distance: assignment
+  tags:
+    experiment: uses
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 23781
+    training_molecules: 19658
+- id: ft_meas_raw
+  label: fine-tuned, simulated and measured references, uncorrected
+  run: paper_fp_ft_plants_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: false
+  measured_references: true
+  peak_distance: assignment
+  tags:
+    experiment: uses
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 23781
+    training_molecules: 19658
+- id: published_sim_raw
+  label: published Hungarian distance, simulated references, uncorrected
+  run: paper_fp_ft_plants_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: false
+  measured_references: false
+  peak_distance: published
+  tags:
+    experiment: chain
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 23781
+    training_molecules: 19658
+- id: pretrain_sim_raw
+  label: pretrain only, simulated references, uncorrected
+  run: fp_only_plants_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: false
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: uses
+    model: pretrain only
+    measured_fraction: 0.0
+    seed: 0
+    training_spectra: 0
+    training_molecules: 0
+- id: pretrain_sim_corr
+  label: pretrain only, simulated references, corrected
+  run: fp_only_plants_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: uses
+    model: pretrain only
+    measured_fraction: 0.0
+    seed: 0
+    training_spectra: 0
+    training_molecules: 0
+- id: ft_seed1_sim_corr
+  label: fine-tuned, seed 1, simulated references, corrected
+  run: paper_fp_ft_plants_seed1_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: seeds
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 1
+    training_spectra: 23781
+    training_molecules: 19658
+- id: ft_seed2_sim_corr
+  label: fine-tuned, seed 2, simulated references, corrected
+  run: paper_fp_ft_plants_seed2_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: seeds
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 2
+    training_spectra: 23781
+    training_molecules: 19658
+- id: scratch_sim_corr
+  label: measured only (no pretraining), simulated references, corrected
+  run: paper_fp_scratch_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: two_by_two
+    model: measured only
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 23781
+    training_molecules: 19658
+- id: frac12_sim_corr
+  label: '12.5% of the measured molecules: fine-tune and correction, simulated references'
+  run: paper_fp_ft_frac12_v1
+  root: data/model/paper_frac12
+  split: test_scaffold
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: curve
+    model: fine-tuned
+    measured_fraction: 0.125
+    seed: 0
+    training_spectra: 2953
+    training_molecules: 2473
+- id: frac25_sim_corr
+  label: '25.0% of the measured molecules: fine-tune and correction, simulated references'
+  run: paper_fp_ft_frac25_v1
+  root: data/model/paper_frac25
+  split: test_scaffold
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: curve
+    model: fine-tuned
+    measured_fraction: 0.25
+    seed: 0
+    training_spectra: 6019
+    training_molecules: 4935
+- id: frac50_sim_corr
+  label: '50.0% of the measured molecules: fine-tune and correction, simulated references'
+  run: paper_fp_ft_frac50_v1
+  root: data/model/paper_frac50
+  split: test_scaffold
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: curve
+    model: fine-tuned
+    measured_fraction: 0.5
+    seed: 0
+    training_spectra: 11962
+    training_molecules: 9849
+- id: no_atlas_sim_corr
+  label: 'without HSQC-Atlas: fine-tune and correction, simulated references'
+  run: paper_fp_ft_no_atlas_v1
+  root: data/model/paper_no_atlas
+  split: test_scaffold
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: no_atlas
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 0
+    without: HSQC-Atlas
+    training_spectra: 16359
+    training_molecules: 14076
+- id: ft_paper
+  label: 'the paper''s ranking: fine-tuned, corrected, simulated and measured references with an offset of 0.1'
+  run: paper_fp_ft_plants_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: true
+  measured_references: true
+  peak_distance: assignment
+  tags:
+    experiment: paper_default
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 23781
+    training_molecules: 19658
+  measured_offset: 0.1
+- id: ft_seed1_paper
+  label: the paper's ranking, seed 1
+  run: paper_fp_ft_plants_seed1_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: true
+  measured_references: true
+  peak_distance: assignment
+  tags:
+    experiment: paper_default
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 1
+    training_spectra: 23781
+    training_molecules: 19658
+  measured_offset: 0.1
+- id: ft_seed2_paper
+  label: the paper's ranking, seed 2
+  run: paper_fp_ft_plants_seed2_v1
+  root: data/model/paper
+  split: test_scaffold
+  shift_correction: true
+  measured_references: true
+  peak_distance: assignment
+  tags:
+    experiment: paper_default
+    model: fine-tuned
+    measured_fraction: 1.0
+    seed: 2
+    training_spectra: 23781
+    training_molecules: 19658
+  measured_offset: 0.1
+- id: known_sim_raw
+  label: known compounds, simulated references, uncorrected
+  run: paper_fp_ft_known_holdout_v1
+  root: data/model/paper
+  split: known_holdout
+  shift_correction: false
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: known
+    model: fine-tuned, known-compound hold-out
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 22829
+    training_molecules: 19658
+- id: known_sim_corr
+  label: known compounds, simulated references, corrected (correction fitted without the queries)
+  run: paper_fp_ft_known_holdout_v1
+  root: data/model/paper_known
+  split: known_holdout
+  shift_correction: true
+  measured_references: false
+  peak_distance: assignment
+  tags:
+    experiment: known
+    model: fine-tuned, known-compound hold-out
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 22829
+    training_molecules: 19658
+- id: known_meas_corr
+  label: known compounds, simulated and measured references, corrected (correction fitted without the queries)
+  run: paper_fp_ft_known_holdout_v1
+  root: data/model/paper_known
+  split: known_holdout
+  shift_correction: true
+  measured_references: true
+  peak_distance: assignment
+  tags:
+    experiment: known
+    model: fine-tuned, known-compound hold-out
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 22829
+    training_molecules: 19658
+- id: known_paper
+  label: known compounds, the paper's ranking (correction fitted without the queries)
+  run: paper_fp_ft_known_holdout_v1
+  root: data/model/paper_known
+  split: known_holdout
+  shift_correction: true
+  measured_references: true
+  peak_distance: assignment
+  tags:
+    experiment: paper_default
+    model: fine-tuned, known-compound hold-out
+    measured_fraction: 1.0
+    seed: 0
+    training_spectra: 22829
+    training_molecules: 19658
+  measured_offset: 0.1

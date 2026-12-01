@@ -1,0 +1,23 @@
+# Fine-tune of the paper model: starts from the plant pretraining and trains on the measured training spectra of
+# the paper data root only (`experimental_fraction: 1.0`), for 100 epochs over the measured molecules. The early
+# stopping patience is as long as the run, so the run goes to its end and `best.pt` is chosen on `val_scaffold`.
+# The ablations change one thing with `--set`: `seed=1`, `init_from=null` (no pretraining),
+# `data.measured_fraction=0.25`, `data.exclude_sources=[...]`, `data.known_holdout_fraction=...`, each with its own
+# `run_name`.
+run_name: paper_fp_ft_plants_v1
+init_from: fp_only_plants_v1
+epochs: 100
+learning_rate: 1.0e-4
+warmup_steps: 1000
+decoder_weight: 0.0
+monitor: val_scaffold
+eval_every: 1000
+early_stopping_patience: 100
+batch:
+  batch_size: 256
+  experimental_fraction: 1.0
+data:
+  simulated_splits: [sim_train]
+  experimental_splits: [train]
+  open_only: true
+  min_coverage: 0.5

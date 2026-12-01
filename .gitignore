@@ -1,0 +1,60 @@
+# Environments & caches
+.venv/
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/
+.ruff_cache/
+
+# Editor settings
+.vscode/
+.claude/settings.local.json
+
+# Local reference material
+reference/
+
+# Large data & output files: data/ is local (the inputs come from the Zenodo record)
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.parquet
+*.pq
+*.feather
+*.h5
+*.hdf5
+*.sdf
+*.mol
+*.json
+*.jdx
+*.dx
+*.nmrML
+*.zip
+*.tar
+*.gz
+*.7z
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.svg
+*.pdf
+*.html
+!assets/schematic/workflow_schematic.html
+!assets/schematic/doc.png
+!assets/schematic/doc_text.png
+!explorer/*.html
+!assets/explorer_*.png
+
+# Keep the empty pipeline directories visible on GitHub
+!.gitkeep
+
+# Data is local only -- keep the folder itself visible on GitHub
+data/*
+!data/.keep
+
+# Local notes
+internal/
+CLAUDE.local.md
+*.patch

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- HSQC-Atlas workflow schematic (a, the pipeline; b, one example per source). utils.schematic.render_workflow fills
+     the counts ({{name}} fields) and renders it. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{{font-family:"Arial";src:url("../fonts/LiberationSans-Regular.ttf");font-weight:400;font-style:normal;}}
+@font-face{{font-family:"Arial";src:url("../fonts/LiberationSans-Bold.ttf");font-weight:700;font-style:normal;}}
+@font-face{{font-family:"Arial";src:url("../fonts/LiberationSans-Italic.ttf");font-weight:400;font-style:italic;}}
+@font-face{{font-family:"Arial";src:url("../fonts/LiberationSans-BoldItalic.ttf");font-weight:700;font-style:italic;}}
+body{{margin:0;background:#fff;}}a{{color:#3A4A5E;}}a:hover{{color:#222;}}sub{{font-size:0.75em;line-height:0;}}
+</style>
+</head>
+<body>
+<div id="figure" style="width:950px;padding:16px;background:#fff;font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:16px;color:#222;">
+  <div data-screen-label="Panel a" style="position:relative;width:950px;height:300px;">
+    <svg width="950" height="300" style="position:absolute;left:0;top:0;" fill="none" stroke="#4B5059" stroke-width="1.5">
+      <path d="M150 147 V155 M150 186 V194 M180 229 H298 M285 229 V105 H298 M285 167 H298 M461 105 H495 M461 167 H480 M461 229 H480 M480 105 V229 M619 160 V189 M655 214 H750 V105 H819 M870 105 H940 V290 H40 V229 H114"></path>
+      <g fill="#4B5059" stroke="none"><polygon points="150,162 146,155 154,155"></polygon><polygon points="150,201 146,194 154,194"></polygon><polygon points="305,105 298,101 298,109"></polygon><polygon points="305,167 298,163 298,171"></polygon><polygon points="305,229 298,225 298,233"></polygon><polygon points="502,105 495,101 495,109"></polygon><polygon points="619,196 615,189 623,189"></polygon><polygon points="826,105 819,101 819,109"></polygon><polygon points="121,229 114,225 114,233"></polygon></g>
+    </svg>
+    <div style="position:absolute;left:0;top:5px;font-size:16px;font-weight:700;line-height:20px;">a</div>
+    <div style="position:absolute;left:24px;top:0;width:254px;height:30px;background:#E9E9E9;clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);display:flex;align-items:center;justify-content:center;color:#4A4A4A;">Literature collection</div>
+    <div style="position:absolute;left:268px;top:0;width:222px;height:30px;background:#E9E9E9;clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%);display:flex;align-items:center;justify-content:center;color:#4A4A4A;">Extraction by route</div>
+    <div style="position:absolute;left:480px;top:0;width:278px;height:30px;background:#E9E9E9;clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%);display:flex;align-items:center;justify-content:center;color:#4A4A4A;">Structure and QC</div>
+    <div style="position:absolute;left:748px;top:0;width:202px;height:30px;background:#E9E9E9;clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%);display:flex;align-items:center;justify-content:center;color:#4A4A4A;">HSQC-Atlas</div>
+    <svg width="56" height="80" viewBox="0 0 56 80" fill="#fff" stroke="#3A4250" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:78px;top:44px;"><rect x="15" y="4" width="6" height="9" rx="1"></rect><rect x="25" y="1.5" width="6" height="11.5" rx="1"></rect><rect x="35" y="4" width="6" height="9" rx="1"></rect><rect x="9" y="13" width="38" height="5" rx="1.5"></rect><rect x="4" y="18" width="48" height="40" rx="8"></rect><path d="M4 31 H52" fill="none"></path><path d="M13 58 V73 M28 58 V73 M43 58 V73 M9 75 H17 M24 75 H32 M39 75 H47" fill="none"></path></svg>
+    <div style="position:absolute;left:143px;top:49px;"><div style="display:flex;align-items:center;gap:2px;"><div style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;">¹³C (ppm)</div><div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><svg width="60" height="50" viewBox="0 0 80 66" preserveAspectRatio="none" style="border:1.5px solid #222;box-sizing:border-box;"><g fill="#222"><circle cx="12" cy="56" r="3.2"></circle><circle cx="22" cy="49" r="3.2"></circle><circle cx="30" cy="40" r="3.2"></circle><circle cx="18" cy="30" r="3.2"></circle><circle cx="40" cy="36" r="3.2"></circle><circle cx="46" cy="24" r="3.2"></circle><circle cx="56" cy="30" r="3.2"></circle><circle cx="62" cy="16" r="3.2"></circle><circle cx="52" cy="50" r="3.2"></circle><circle cx="68" cy="9" r="3.2"></circle></g></svg><div style="white-space:nowrap;">¹H (ppm)</div></div></div></div>
+    <div style="position:absolute;left:24px;top:128px;width:252px;text-align:center;font-weight:700;">HSQC spectra</div>
+    <div style="position:absolute;left:24px;top:165px;width:252px;height:18px;display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3A4250" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"></circle><path d="M15.2 15.2 L21.5 21.5"></path></svg><span style="font-weight:700;">Keyword search</span></div>
+    <div style="position:absolute;left:123px;top:203px;width:54px;height:52px;">
+      <img src="doc.png" alt="" style="position:absolute;left:0;top:0;height:44px;opacity:0.35;">
+      <img src="doc.png" alt="" style="position:absolute;left:6px;top:4px;height:44px;opacity:0.6;">
+      <div style="position:absolute;left:12px;top:8px;width:38px;height:44px;background:#fff;border-radius:6px;"></div>
+      <img src="doc.png" alt="" style="position:absolute;left:12px;top:8px;height:44px;">
+    </div>
+    <div style="position:absolute;left:24px;top:259px;width:252px;text-align:center;"><b>{papers_read}</b> articles</div>
+    <div style="position:absolute;left:305px;top:142px;width:156px;height:50px;box-sizing:border-box;border:1.5px solid #E39A63;background:#FCF0E6;border-radius:6px;display:flex;align-items:center;gap:10px;padding-left:7px;">
+      <div style="width:36px;height:36px;box-sizing:border-box;background:#fff;border:1px solid #E6D3C3;border-radius:4px;display:flex;align-items:center;justify-content:center;"><img src="doc_text.png" alt="" style="height:26px;"></div>
+      <div style="display:flex;flex-direction:column;gap:2px;"><b style="color:#B5652A;">Text</b><span><b>{text}</b> pairs</span></div>
+    </div>
+    <div style="position:absolute;left:305px;top:204px;width:156px;height:50px;box-sizing:border-box;border:1.5px solid #9672B2;background:#F2ECF7;border-radius:6px;display:flex;align-items:center;gap:10px;padding-left:7px;">
+      <div style="width:36px;height:36px;box-sizing:border-box;background:#fff;border:1px solid #DCD0E6;border-radius:4px;display:flex;align-items:center;justify-content:center;"><svg width="28" height="24" viewBox="0 0 80 70" fill="none"><rect x="2" y="2" width="76" height="66" stroke="#7A579A" stroke-width="4"></rect><g fill="#7A579A" transform="translate(0,2)"><circle cx="16" cy="54" r="6"></circle><circle cx="32" cy="38" r="6"></circle><circle cx="48" cy="44" r="6"></circle><circle cx="52" cy="24" r="6"></circle><circle cx="66" cy="12" r="6"></circle></g></svg></div>
+      <div style="display:flex;flex-direction:column;gap:2px;"><b style="color:#6E4C8C;">Image</b><span><b>{image}</b> peaks</span></div>
+    </div>
+    <div style="position:absolute;left:305px;top:80px;width:156px;height:50px;box-sizing:border-box;border:1.5px solid #64B0A0;background:#E8F4F1;border-radius:6px;display:flex;align-items:center;gap:10px;padding-left:7px;">
+      <div style="width:36px;height:36px;box-sizing:border-box;background:#fff;border:1px solid #C8E0DA;border-radius:4px;display:flex;align-items:center;justify-content:center;"><svg width="26" height="22" viewBox="0 0 30 26" fill="none" stroke="#3E8C7B" stroke-width="1.5"><rect x="1" y="1" width="28" height="7" fill="#CBE6DF" stroke="none"></rect><rect x="1" y="1" width="28" height="24" rx="1.5"></rect><path d="M1 8 H29 M1 14 H29 M1 20 H29 M10 1 V25 M20 1 V25"></path></svg></div>
+      <div style="display:flex;flex-direction:column;gap:2px;"><b style="color:#2F7E6C;">Table</b><span><b>{table}</b> pairs</span></div>
+    </div>
+    <div style="position:absolute;left:502px;top:80px;width:234px;height:80px;box-sizing:border-box;border:1px solid #C9C9C9;background:#F4F4F4;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:6px;height:34px;">
+        <svg width="52" height="34" viewBox="0 0 52 34" fill="none" stroke="#333" stroke-width="1.3" style="flex:none;"><polygon points="14,5 24.4,11 24.4,23 14,29 3.6,23 3.6,11"></polygon><polygon points="34.8,5 45.2,11 45.2,23 34.8,29 24.4,23 24.4,11"></polygon><path d="M45.2 11 L51 7.5"></path></svg>
+        <svg width="18" height="8" style="flex:none;"><path d="M0 4 H11" stroke="#4B5059" stroke-width="1.5"></path><polygon points="18,4 11,0 11,8" fill="#4B5059"></polygon></svg>
+        <div style="flex:none;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A3F47" stroke-width="2.4" stroke-linecap="round"><path d="M12 12L22 12M12 12L18.9 16M12 12L16.8 20.2M12 12L12 20.5M12 12L7 20.7M12 12L5.5 15.8M12 12L2.5 12M12 12L5.1 8M12 12L7 3.3M12 12L12 3.5M12 12L16.5 4.2M12 12L18.5 8.3"></path></svg></div>
+        <svg width="18" height="8" style="flex:none;"><path d="M0 4 H11" stroke="#4B5059" stroke-width="1.5"></path><polygon points="18,4 11,0 11,8" fill="#4B5059"></polygon></svg>
+        <span style="padding:2px 6px;background:#fff;border:1px solid #C9C9C9;border-radius:3px;white-space:nowrap;">CC1CCC2…</span>
+      </div>
+      <div style="height:20px;display:flex;align-items:center;gap:8px;">
+        <svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="#4B5059" stroke-width="1.3"><path d="M1 1 H18 L25 8 L18 15 H1 Z"></path><circle cx="18" cy="8" r="1.8"></circle></svg>
+        <span>metadata</span>
+      </div>
+    </div>
+    <div style="position:absolute;left:583px;top:196px;width:72px;height:36px;box-sizing:border-box;border:1px solid #C9C9C9;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A4250" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"></circle><path d="M15.2 15.2 L21.5 21.5"></path></svg><b>QC</b></div>
+    <svg width="44" height="50" viewBox="0 0 48 56" style="position:absolute;left:826px;top:80px;"><g fill="#fff" stroke="#3A4250" stroke-width="2"><path d="M1 8 V48 A23 7 0 0 0 47 48 V8"></path><ellipse cx="24" cy="8" rx="23" ry="7"></ellipse><path d="M1 21.5 A23 7 0 0 0 47 21.5 M1 35 A23 7 0 0 0 47 35" fill="none"></path></g></svg>
+    <div style="position:absolute;left:770px;top:142px;display:flex;flex-direction:column;gap:2px;white-space:nowrap;">
+      <span><b>{records}</b> (δ<sub>H</sub>, δ<sub>C</sub>) records</span>
+      <span><b>{structures}</b> unique structures</span>
+      <span><b>{papers}</b> articles</span>
+      <span><b>{journals}</b> journals</span>
+    </div>
+    <div style="position:absolute;left:472px;top:274px;width:36px;height:32px;background:#fff;display:flex;align-items:center;justify-content:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3A4250" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10 A8 8 0 0 1 19 8"></path><path d="M19.5 3.5 V8.5 H14.5"></path><path d="M19.5 14 A8 8 0 0 1 5 16"></path><path d="M4.5 20.5 V15.5 H9.5"></path></svg></div>
+  </div>
+
+  <div data-screen-label="Panel b" style="position:relative;margin-top:16px;padding-left:24px;display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:12px;">
+    <div style="position:absolute;left:0;top:0;font-size:16px;font-weight:700;line-height:20px;">b</div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="height:30px;box-sizing:border-box;border:1.5px solid #64B0A0;background:#E8F4F1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#2F7E6C;">Table</div>
+      <div style="display:flex;align-items:center;gap:6px;min-height:140px;">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <i>Table 1</i>
+          <div style="display:grid;grid-template-columns:auto auto auto;border-top:1px solid #9A9A9A;border-left:1px solid #9A9A9A;">
+            <span style="padding:2px 6px;background:#E8F4F1;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;">position</span><span style="padding:2px 6px;background:#E8F4F1;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;">δ<sub>C</sub></span><span style="padding:2px 6px;background:#E8F4F1;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;">δ<sub>H</sub></span>
+            <span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;">OCH<sub>3</sub></span><span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;"><span style="background:#E8F4F1;border:1px solid #64B0A0;border-radius:2px;padding:0 2px;">56.8</span></span><span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;"><span style="background:#E8F4F1;border:1px solid #64B0A0;border-radius:2px;padding:0 2px;">3.87</span></span>
+            <span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;">2′</span><span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;"><span style="background:#E8F4F1;border:1px solid #64B0A0;border-radius:2px;padding:0 2px;">75.0</span></span><span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;"><span style="background:#E8F4F1;border:1px solid #64B0A0;border-radius:2px;padding:0 2px;">3.52</span></span>
+            <span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;text-align:center;">…</span><span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;text-align:center;">…</span><span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;text-align:center;">…</span>
+            <span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;">7″</span><span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;"><span style="background:#E8F4F1;border:1px solid #64B0A0;border-radius:2px;padding:0 2px;">147.3</span></span><span style="padding:2px 6px;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;"><span style="background:#E8F4F1;border:1px solid #64B0A0;border-radius:2px;padding:0 2px;">7.57</span></span>
+          </div>
+        </div>
+        <div style="position:relative;width:46px;height:34px;flex:none;"><svg width="46" height="34" style="position:absolute;left:0;top:0;"><path d="M0 17 H39" stroke="#4B5059" stroke-width="1.5"></path><polygon points="46,17 39,13 39,21" fill="#4B5059"></polygon></svg><div style="position:absolute;left:5px;top:0;width:34px;height:34px;box-sizing:border-box;background:#fff;border:1.5px solid #64B0A0;border-radius:6px;display:flex;align-items:center;justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3E8C7B" stroke-width="2.4" stroke-linecap="round"><path d="M12 12L22 12M12 12L18.9 16M12 12L16.8 20.2M12 12L12 20.5M12 12L7 20.7M12 12L5.5 15.8M12 12L2.5 12M12 12L5.1 8M12 12L7 3.3M12 12L12 3.5M12 12L16.5 4.2M12 12L18.5 8.3"></path></svg></div></div>
+        <div style="border:1.5px solid #64B0A0;border-radius:4px;padding:6px 10px;display:grid;grid-template-columns:auto auto;column-gap:10px;row-gap:2px;text-align:right;">
+          <span>δ<sub>H</sub></span><span>δ<sub>C</sub></span><span>3.87</span><span>56.8</span><span>3.52</span><span>75.0</span><span>…</span><span>…</span><span>7.57</span><span>147.3</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="height:30px;box-sizing:border-box;border:1.5px solid #E39A63;background:#FCF0E6;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#B5652A;">Text</div>
+      <div style="display:flex;align-items:center;gap:6px;min-height:140px;">
+        <div style="width:140px;flex:none;box-sizing:border-box;border:1px solid #C9C9C9;border-radius:4px;padding:6px 8px;line-height:19px;">…two methines at δ <span style="background:#FCF0E6;border:1px solid #E39A63;border-radius:2px;padding:0 2px;">44.53</span> and <span style="background:#FCF0E6;border:1px solid #E39A63;border-radius:2px;padding:0 2px;">25.81</span>, bound in the HSQC spectra to the protons at δ <span style="background:#FCF0E6;border:1px solid #E39A63;border-radius:2px;padding:0 2px;">2.15</span> and <span style="background:#FCF0E6;border:1px solid #E39A63;border-radius:2px;padding:0 2px;">1.95</span>, respectively.</div>
+        <div style="position:relative;width:46px;height:34px;flex:none;"><svg width="46" height="34" style="position:absolute;left:0;top:0;"><path d="M0 17 H39" stroke="#4B5059" stroke-width="1.5"></path><polygon points="46,17 39,13 39,21" fill="#4B5059"></polygon></svg><div style="position:absolute;left:5px;top:0;width:34px;height:34px;box-sizing:border-box;background:#fff;border:1.5px solid #E39A63;border-radius:6px;display:flex;align-items:center;justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D88446" stroke-width="2.4" stroke-linecap="round"><path d="M12 12L22 12M12 12L18.9 16M12 12L16.8 20.2M12 12L12 20.5M12 12L7 20.7M12 12L5.5 15.8M12 12L2.5 12M12 12L5.1 8M12 12L7 3.3M12 12L12 3.5M12 12L16.5 4.2M12 12L18.5 8.3"></path></svg></div></div>
+        <div style="border:1.5px solid #E39A63;border-radius:4px;padding:6px 10px;display:grid;grid-template-columns:auto auto;column-gap:10px;row-gap:2px;text-align:right;">
+          <span>δ<sub>H</sub></span><span>δ<sub>C</sub></span><span>2.15</span><span>44.53</span><span>1.95</span><span>25.81</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="height:30px;box-sizing:border-box;border:1.5px solid #9672B2;background:#F2ECF7;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#6E4C8C;">Image</div>
+      <div style="display:flex;align-items:center;gap:6px;min-height:140px;">
+        <div style="width:140px;flex:none;box-sizing:border-box;border:1px solid #C9C9C9;border-radius:4px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="display:flex;align-items:center;gap:2px;"><div style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;">¹³C (ppm)</div><div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><svg width="90" height="68" viewBox="0 0 80 66" preserveAspectRatio="none" style="border:1.5px solid #222;box-sizing:border-box;"><g fill="#222"><circle cx="12" cy="56" r="3.2"></circle><circle cx="22" cy="49" r="3.2"></circle><circle cx="30" cy="40" r="4.2" fill="#8461A3"></circle><circle cx="18" cy="30" r="3.2"></circle><circle cx="40" cy="36" r="3.2"></circle><circle cx="46" cy="24" r="4.2" fill="#8461A3"></circle><circle cx="56" cy="30" r="3.2"></circle><circle cx="62" cy="16" r="4.2" fill="#8461A3"></circle><circle cx="52" cy="50" r="3.2"></circle><circle cx="68" cy="9" r="3.2"></circle></g></svg><div style="white-space:nowrap;">¹H (ppm)</div></div></div>
+          <div style="width:100%;height:1px;background:#C9C9C9;"></div>
+          <div style="width:100%;height:1px;background:#C9C9C9;"></div>
+          <div style="width:70%;height:1px;background:#C9C9C9;align-self:flex-start;"></div>
+        </div>
+        <div style="position:relative;width:46px;height:34px;flex:none;"><svg width="46" height="34" style="position:absolute;left:0;top:0;"><path d="M0 17 H39" stroke="#4B5059" stroke-width="1.5"></path><polygon points="46,17 39,13 39,21" fill="#4B5059"></polygon></svg><div style="position:absolute;left:5px;top:0;width:34px;height:34px;box-sizing:border-box;background:#fff;border:1.5px solid #9672B2;border-radius:6px;display:flex;align-items:center;justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8461A3" stroke-width="2.4" stroke-linecap="round"><path d="M12 12L22 12M12 12L18.9 16M12 12L16.8 20.2M12 12L12 20.5M12 12L7 20.7M12 12L5.5 15.8M12 12L2.5 12M12 12L5.1 8M12 12L7 3.3M12 12L12 3.5M12 12L16.5 4.2M12 12L18.5 8.3"></path></svg></div></div>
+        <div style="border:1.5px solid #9672B2;border-radius:4px;padding:6px 10px;display:grid;grid-template-columns:auto auto;column-gap:10px;row-gap:2px;text-align:right;">
+          <span>δ<sub>H</sub></span><span>δ<sub>C</sub></span><span>7.56</span><span>147.3</span><span>6.27</span><span>115.0</span><span>3.52</span><span>75.0</span><span>…</span><span>…</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

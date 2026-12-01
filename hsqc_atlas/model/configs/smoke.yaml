@@ -1,0 +1,23 @@
+# Smoke run: a small model for a few hundred steps on CPU, to check that the pipeline runs end to end.
+run_name: smoke
+steps: 300
+learning_rate: 5.0e-4
+warmup_steps: 50
+monitor: sim_val
+eval_every: 150
+eval_spectra: 32
+log_every: 25
+num_workers: 0
+precision: fp32
+model:
+  d_model: 128
+  n_heads: 4
+  d_ff: 256
+  n_encoder_layers: 2
+  n_decoder_layers: 2
+batch:
+  batch_size: 32
+  experimental_fraction: 0.5
+data:
+  simulated_splits: [sim_train]
+  experimental_splits: [train]
