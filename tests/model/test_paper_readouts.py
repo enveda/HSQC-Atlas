@@ -1,5 +1,6 @@
 """The supplementary read-outs of the model section: intervals over scaffolds and accuracy by query source."""
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -52,8 +53,10 @@ def test_accuracy_by_query_source_counts_the_queries_only_one_model_ranks_first(
 
 def test_accuracy_by_structural_relative_splits_the_queries_at_the_threshold():
     test = frame()
-    gains = [0.15, 0.3, 0.05, 0.0, 0.2, 0.0, 0.0, 0.0]
-    similarity = pd.DataFrame({"without_atlas": 0.5, "with_atlas": [0.5 + gain for gain in gains]}, index=test.index)
+    # The first gain is exactly the threshold, 6/10 to 7/10, which 32-bit floats put just below it.
+    without = np.array([6 / 10, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], dtype=np.float32)
+    with_atlas = np.array([7 / 10, 0.8, 0.55, 0.5, 0.7, 0.5, 0.5, 0.5], dtype=np.float32)
+    similarity = pd.DataFrame({"without_atlas": without, "with_atlas": with_atlas}, index=test.index)
 
     table = paper_readouts.by_structural_relative(test, similarity)
 

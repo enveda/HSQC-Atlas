@@ -57,12 +57,16 @@ def rank_with_offsets(
         measured: the same for its closest experimental reference.
         fingerprint: score of the fingerprint model per candidate.
         truth: position of the true structure among the candidates.
+
+    Candidates with the same score keep the order they are given in, as in ``Predictor.rank_by_mass``, so they have to
+    be in library order.
     """
     ranks = []
     for offset in offsets:
         distance = combine_reference_kinds(simulated, measured, offset)
         score = combine_peak_and_fingerprint(distance, fingerprint, DEFAULT_PEAK_WEIGHT)
-        ranks.append(int((score > score[truth]).sum()))
+        order = np.argsort(-score, kind="stable")
+        ranks.append(int(np.flatnonzero(order == truth)[0]))
     return ranks
 
 
@@ -88,15 +92,19 @@ def score_offsets(run: str, *, offsets: Sequence[float] = OFFSETS, device: str =
         truth_rows = predictor.library.rows_for(queries.meta["ik14"].to_numpy())
         solvents = queries.meta["solvent_id"].to_numpy()
         ranks = []
-        for start in range(0, len(queries.peak_lists), BATCH):
-            batch = slice(start, start + BATCH)
-            rankings = predictor.rank_by_mass(queries.peak_lists[batch], solvents[batch], queries.formulas[batch])
-            for query, ranking in enumerate(rankings, start=start):
-                simulated, measured = predictor.reference.distances_by_kind(
-                    queries.peak_lists[query], ranking.rows, int(solvents[query])
-                )
-                truth = int(np.flatnonzero(ranking.rows == truth_rows[query])[0])
-                ranks.append(rank_with_offsets(simulated, measured, ranking.fingerprint_score, truth, offsets))
+        logits = np.concatenate(
+            [
+                predictor.fingerprint_logits(queries.peak_lists[start : start + BATCH], solvents[start : start + BATCH])
+                for start in range(0, len(queries.peak_lists), BATCH)
+            ]
+        )
+        for query, peaks in enumerate(queries.peak_lists):
+            # The candidates and scores of `Predictor.rank_by_mass`, with the distances kept apart by kind.
+            rows = predictor.library.rows_matching(queries.formulas[query])
+            fingerprint = np.asarray(predictor.library.csr[rows].dot(logits[query])).ravel()
+            simulated, measured = predictor.reference.distances_by_kind(peaks, rows, int(solvents[query]))
+            truth = int(np.flatnonzero(rows == truth_rows[query])[0])
+            ranks.append(rank_with_offsets(simulated, measured, fingerprint, truth, offsets))
         table = pd.DataFrame(ranks, columns=list(offsets))
         table.insert(0, "spectrum_uid", queries.meta["spectrum_uid"].to_numpy())
         table.insert(0, "split", split)

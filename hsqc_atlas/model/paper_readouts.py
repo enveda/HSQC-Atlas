@@ -44,7 +44,7 @@ NEAR_DUPLICATE = 0.005
 #: HSQC-Atlas adds a closer structural relative to a query when the Tanimoto similarity of its closest training
 #: compound rises by at least this with the HSQC-Atlas spectra in the training set.
 CLOSER_RELATIVE = 0.1
-#: Similarities are stored as 32-bit floats; a smaller change is no change.
+#: Similarities are 32-bit floats: a smaller change is no change, and a gain this close to a threshold reaches it.
 SAME_SIMILARITY = 1e-6
 RESAMPLES = 2000
 SEED = 0
@@ -168,12 +168,13 @@ def closest_training_similarity(test: pd.DataFrame, data_root: Path) -> pd.DataF
 def by_structural_relative(test: pd.DataFrame, similarity: pd.DataFrame) -> pd.DataFrame:
     """Top-1 accuracy without and with HSQC-Atlas, by whether it adds a closer training compound to the query."""
     gain = (similarity["with_atlas"] - similarity["without_atlas"]).reindex(test.index)
+    closer = gain >= CLOSER_RELATIVE - SAME_SIMILARITY
     is_atlas = test["source"] == ATLAS
     rows = []
     for label, source in (("HSQC-Atlas", is_atlas), ("Other collections", ~is_atlas)):
         for relative, subset in (
-            (f"closer by at least {CLOSER_RELATIVE:g}", gain >= CLOSER_RELATIVE),
-            (f"not closer by {CLOSER_RELATIVE:g}", gain < CLOSER_RELATIVE),
+            (f"closer by at least {CLOSER_RELATIVE:g}", closer),
+            (f"not closer by {CLOSER_RELATIVE:g}", ~closer),
             ("of these, unchanged", gain <= SAME_SIMILARITY),
         ):
             part = test[source & subset]

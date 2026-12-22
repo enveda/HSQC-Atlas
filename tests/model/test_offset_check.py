@@ -15,6 +15,15 @@ def test_the_offset_moves_a_wrong_candidate_with_an_experimental_reference_down(
     assert rank_with_offsets(simulated, measured, fingerprint, 0, (0.0, 0.1)) == [1, 0]
 
 
+def test_candidates_with_the_same_score_keep_their_order():
+    simulated = np.array([0.2, 0.2, 0.9])
+    measured = np.full(3, np.nan)
+    fingerprint = np.array([1.0, 1.0, 0.0])
+
+    assert rank_with_offsets(simulated, measured, fingerprint, 0, (0.0,)) == [0]
+    assert rank_with_offsets(simulated, measured, fingerprint, 1, (0.0,)) == [1]
+
+
 def test_split_half_reads_the_accuracy_on_the_queries_that_did_not_choose():
     # Every query is right with one of the two offsets only, half of them with each: whichever half chooses, the
     # offset it prefers is the worse one for the other half, so the accuracy is below that of a fixed offset.
