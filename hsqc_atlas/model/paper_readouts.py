@@ -12,6 +12,8 @@ import numpy as np
 import pandas as pd
 
 from hsqc_atlas.model import paths
+from hsqc_atlas.model.constants import FP_BITS, SPLIT_TRAIN
+from hsqc_atlas.model.data.splits import max_tanimoto_to_training
 from hsqc_atlas.model.dereplicate import NOT_FOUND
 from hsqc_atlas.model.evaluate import markdown_table
 from hsqc_atlas.model.paper_section import RANKERS, SUMMARY_NAME, TABLES_FOLDER, binomial_p, summarise
@@ -39,6 +41,11 @@ KNOWN = {
 #: Two peak lists of one compound are the same measurement deposited twice when the median distance from a peak
 #: to the nearest peak of the other list is below this, in both directions (ppm of 1H; 13C divided by 10).
 NEAR_DUPLICATE = 0.005
+#: HSQC-Atlas adds a closer structural relative to a query when the Tanimoto similarity of its closest training
+#: compound rises by at least this with the HSQC-Atlas spectra in the training set.
+CLOSER_RELATIVE = 0.1
+#: Similarities are 32-bit floats: a smaller change is no change, and a gain this close to a threshold reaches it.
+SAME_SIMILARITY = 1e-6
 RESAMPLES = 2000
 SEED = 0
 TOP_K = (1, 3, 5, 10)
@@ -138,6 +145,55 @@ def by_query_source(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def closest_training_similarity(test: pd.DataFrame, data_root: Path) -> pd.DataFrame:
+    """Per query: Tanimoto similarity of the closest training compound, without and with HSQC-Atlas in training."""
+    processed = data_root / "processed"
+    spectra = pd.read_parquet(
+        processed / paths.EXPERIMENTAL_TABLE, columns=["spectrum_uid", "ik14", "source", "fp_bits", "train_grade"]
+    )
+    split = pd.read_parquet(processed / paths.SPLITS_TABLE, columns=["spectrum_uid", "split"])
+    spectra = spectra.merge(split, on="spectrum_uid", validate="one_to_one").set_index("spectrum_uid")
+    training = spectra[(spectra["split"] == SPLIT_TRAIN) & spectra["train_grade"]]
+    query_bits = list(spectra.loc[test.index, "fp_bits"])
+
+    def closest(part: pd.DataFrame) -> np.ndarray:
+        return max_tanimoto_to_training(query_bits, list(part.drop_duplicates("ik14")["fp_bits"]), FP_BITS)
+
+    return pd.DataFrame(
+        {"without_atlas": closest(training[training["source"] != ATLAS]), "with_atlas": closest(training)},
+        index=test.index,
+    )
+
+
+def by_structural_relative(test: pd.DataFrame, similarity: pd.DataFrame) -> pd.DataFrame:
+    """Top-1 accuracy without and with HSQC-Atlas, by whether it adds a closer training compound to the query."""
+    gain = (similarity["with_atlas"] - similarity["without_atlas"]).reindex(test.index)
+    closer = gain >= CLOSER_RELATIVE - SAME_SIMILARITY
+    is_atlas = test["source"] == ATLAS
+    rows = []
+    for label, source in (("HSQC-Atlas", is_atlas), ("Other collections", ~is_atlas)):
+        for relative, subset in (
+            (f"closer by at least {CLOSER_RELATIVE:g}", closer),
+            (f"not closer by {CLOSER_RELATIVE:g}", ~closer),
+            ("of these, unchanged", gain <= SAME_SIMILARITY),
+        ):
+            part = test[source & subset]
+            gained = int((part["model_1"] & ~part["model_no_atlas_1"]).sum())
+            lost = int((~part["model_1"] & part["model_no_atlas_1"]).sum())
+            rows.append(
+                {
+                    "test spectra from": label,
+                    "closest training compound with HSQC-Atlas": relative,
+                    "n": f"{len(part):,}",
+                    "top-1 without HSQC-Atlas (%)": _pct(part["model_no_atlas_1"]),
+                    "top-1 with HSQC-Atlas (%)": _pct(part["model_1"]),
+                    "only with / only without": f"{gained} / {lost}",
+                    "p-value": f"{binomial_p(gained, lost):.2g}",
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def combined_against_distance(frame: pd.DataFrame) -> pd.DataFrame:
     """The combined model minus the Hungarian distance against simulated spectra, per k, with its interval."""
     rows = [
@@ -213,6 +269,44 @@ def known_compounds(known: pd.DataFrame, data_root: Path) -> pd.DataFrame:
     )
 
 
+def read_offset_compounds(path: Path) -> set[str]:
+    """The compounds the offset was chosen on: a CSV with their first InChIKey block in the column ``ik14``.
+
+    Raises:
+        ValueError: without that column or without a compound in it.
+    """
+    table = pd.read_csv(path, dtype=str)
+    if "ik14" not in table or table["ik14"].dropna().empty:
+        raise ValueError(f"{path} needs a column `ik14` with the compounds the offset was chosen on")
+    return set(table["ik14"].dropna())
+
+
+def compounds_not_chosen_on(known: pd.DataFrame, ik14: pd.Series, chosen_on: set[str]) -> pd.DataFrame:
+    """Top-1 accuracy for the known-compound queries, by whether the offset was chosen on their compound.
+
+    Args:
+        known: the known-compound queries, one row per ``spectrum_uid``.
+        ik14: compound of each spectrum, by ``spectrum_uid``.
+        chosen_on: the compounds of the queries the offset was chosen on.
+    """
+    seen = ik14.reindex(known.index).isin(chosen_on)
+    rows = []
+    for label, part in (("not chosen on", known[~seen]), ("chosen on", known[seen])):
+        gained = int((part["paper_1"] & ~part["peak_1"]).sum())
+        lost = int((~part["paper_1"] & part["peak_1"]).sum())
+        rows.append(
+            {
+                "compounds the offset was": label,
+                "n": f"{len(part):,}",
+                "Hungarian distance, simulated spectra (%)": _pct(part["peak_1"]),
+                "combined model (%)": _pct(part["paper_1"]),
+                "only combined / only distance": f"{gained} / {lost}",
+                "p-value": f"{binomial_p(gained, lost):.2g}",
+            }
+        )
+    return pd.DataFrame(rows)
+
+
 def incomplete_peak_lists(table_path: Path, validation: Folder) -> tuple[pd.DataFrame, int]:
     """The validation spectra that are not test-grade against the test-grade ones, top-1 / top-5 in %.
 
@@ -233,7 +327,12 @@ def incomplete_peak_lists(table_path: Path, validation: Folder) -> tuple[pd.Data
 
 
 def write_readouts(
-    folders: dict[str, Path], data_root: Path, output: Path, *, lowgrade_table: Path | None = None
+    folders: dict[str, Path],
+    data_root: Path,
+    output: Path,
+    *,
+    lowgrade_table: Path | None = None,
+    offset_compounds: Path | None = None,
 ) -> Path:
     """Write the report of the read-outs.
 
@@ -243,6 +342,8 @@ def write_readouts(
         data_root: the data root of the paper data (its split and spectrum tables are read).
         output: the Markdown file to write.
         lowgrade_table: per-query table of the validation spectra with incomplete peak lists, if scored.
+        offset_compounds: list of the compounds the offset was chosen on (``read_offset_compounds``), to read the
+            known-compound accuracy on the others.
     """
     loaded = {name: Folder(folder) for name, folder in folders.items()}
     clusters = scaffold_clusters(data_root)
@@ -262,6 +363,10 @@ def write_readouts(
         "## By the source of the query (Supplementary Table 1: the rows of `test_scaffold`)\n\n"
         "Fingerprint model, fine-tuned without (`no_atlas_sim_corr`) and with (`ft_sim_corr`) the HSQC-Atlas "
         "spectra.\n\n" + markdown_table(by_query_source(frames)),
+        "## Closer structural relatives in HSQC-Atlas (`test_scaffold`)\n\n"
+        "The closest training compound of a query is the one with the highest Tanimoto similarity (Morgan "
+        "fingerprint), searched in the training set without and with HSQC-Atlas. Same two models as above.\n\n"
+        + markdown_table(by_structural_relative(test, closest_training_similarity(test, data_root))),
         "## Combined model against the Hungarian distance, new scaffolds (`test_scaffold`)\n\n"
         "The Hungarian distance against simulated spectra (`ft_sim_raw`) and the combined model (`ft_paper`).\n\n"
         + markdown_table(combined_against_distance(test))
@@ -278,6 +383,16 @@ def write_readouts(
         f"the nearest peak of the other spectrum is below {NEAR_DUPLICATE} ppm (1H; 13C divided by 10) in both "
         "directions.\n\n" + markdown_table(known_compounds(known, data_root)),
     ]
+    if offset_compounds is not None:
+        ik14 = pd.read_parquet(data_root / "processed" / paths.SPLITS_TABLE, columns=["spectrum_uid", "ik14"])
+        table = compounds_not_chosen_on(
+            known, ik14.set_index("spectrum_uid")["ik14"], read_offset_compounds(offset_compounds)
+        )
+        parts.append(
+            "## Known compounds the offset was not chosen on\n\n"
+            "The offset of the experimental references was chosen on an earlier build of the known-compound queries. "
+            "The queries of compounds that were not in it had no part in that choice.\n\n" + markdown_table(table)
+        )
     if TEST_RANDOM in loaded:
         random_test = loaded[TEST_RANDOM]
         parts.append(
