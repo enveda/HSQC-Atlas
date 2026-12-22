@@ -735,8 +735,15 @@ def cmd_paper_readouts(args: argparse.Namespace) -> None:
         paths.data_root(),
         Path(args.output) if args.output else base / "readouts.md",
         lowgrade_table=Path(args.lowgrade_table) if args.lowgrade_table else None,
+        offset_compounds=Path(args.offset_compounds) if args.offset_compounds else None,
     )
     LOGGER.info("wrote %s", output)
+
+
+def cmd_offset_check(args: argparse.Namespace) -> None:
+    from hsqc_atlas.model.offset_check import write_offset_check
+
+    write_offset_check(args.run, device=args.device)
 
 
 def cmd_predict(args: argparse.Namespace) -> None:
@@ -855,7 +862,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = commands.add_parser(
         "paper-readouts",
         help="write the numbers of the supplementary text and of Supplementary Table 1 (intervals over scaffolds, "
-        "accuracy by the source of the query, known compounds without duplicated measurements) from the folders of "
+        "accuracy by the source of the query and by its closest training compound, known compounds without "
+        "duplicated measurements) from the folders of "
         "`hsqc-model paper-summary`; $HSQC_MODEL_DATA is the data root of the paper data",
     )
     sub.add_argument(
@@ -871,7 +879,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="per-query table of `dereplicate --splits val_scaffold_lowgrade --no-measured-references`, to add the "
         "validation spectra with incomplete peak lists",
     )
+    sub.add_argument(
+        "--offset-compounds",
+        default=None,
+        help="CSV with a column `ik14`: the compounds the offset of the experimental references was chosen on, to add "
+        "the accuracy for the known compounds that are not among them",
+    )
     sub.set_defaults(function=cmd_paper_readouts)
+
+    sub = commands.add_parser(
+        "offset-check",
+        help="choose the offset of the experimental references on half of the known-compound queries and read the "
+        "accuracy on the other half; scores the known-compound queries and `val_scaffold`, no test split",
+    )
+    sub.add_argument("--run", required=True, help="the fine-tune with a known-compound hold-out")
+    sub.add_argument("--device", default="auto")
+    sub.set_defaults(function=cmd_offset_check)
 
     sub = commands.add_parser(
         "correction-residuals",

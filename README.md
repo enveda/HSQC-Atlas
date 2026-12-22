@@ -183,7 +183,8 @@ Every step is a subcommand of `hsqc-model`; set `HSQC_MODEL_DATA` to the data ro
 | 9 | `link-data-root`, `fit-shift-correction` with `--measured-fraction` / `--exclude-source` / `--known-holdout-fraction` | the data roots of the ablations |
 | 10 | `paper-score`, `paper-summary`, `paper-figure` | the scored rows of `configs/paper_rows.yaml` (validation), their summary and figure |
 | 11 | the same with `--manifest configs/paper_rows_test_scaffold.yaml` (and `..._test_random.yaml`), `paper-score --with-test-splits` | the rows of the test splits; the model figure of the paper is the one of `test_scaffold` |
-| 12 | `paper-readouts` | the numbers of the supplementary text and of Supplementary Table 1 (intervals over scaffolds, accuracy by the source of the query) |
+| 12 | `paper-readouts` | the numbers of the supplementary text and of Supplementary Table 1 (intervals over scaffolds, accuracy by the source of the query and by its closest training compound); `--offset-compounds <csv>` adds the known compounds the offset was not chosen on |
+| 13 | `offset-check --run paper_fp_ft_known_holdout_v1` | the known-compound accuracy with the offset chosen on the other half of the queries, in the data root of the known-compound rows (`data/model/paper_known`) |
 
 An ablation is the fine-tune with one setting changed, e.g. `train --config paper_finetune --set run_name=paper_fp_ft_plants_seed1_v1 --set seed=1`;
 `hsqc-model <command> --help` lists every option.
@@ -197,6 +198,7 @@ uv run hsqc-model paper-summary --manifest hsqc_atlas/model/configs/paper_rows_t
     --output data/model/paper_section_test_scaffold
 uv run hsqc-model paper-figure --folder data/model/paper_section_test_scaffold
 HSQC_MODEL_DATA=data/model/paper uv run hsqc-model paper-readouts --folder data/model/paper_section
+HSQC_MODEL_DATA=data/model/paper_known uv run hsqc-model offset-check --run paper_fp_ft_known_holdout_v1
 ```
 
 ### Data
