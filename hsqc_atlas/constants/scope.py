@@ -24,6 +24,10 @@ open licence that allows reuse and derivative works.
 semi-synthetic derivatives, possible extraction artefacts, a synthetic compound, an enzymatic product, a
 mass-spectrometry fragment ion); its compounds and their HSQC-level pairs are out.
 
+**A structure.** An HSQC-level pair counts only when its compound has a usable structure (a SMILES with a valid
+InChIKey that passes the structure checks, ``constants.structures``); the pairs of a compound without one are out
+(``OUT_NO_STRUCTURE``), so every cross-peak belongs to one of the structures counted.
+
 **A cross-peak.** After these rules an HSQC-level row is out when it repeats another row of its peak list (same
 position, δC and δH), when it is not a cross-peak (an exchangeable proton OH / NH, a statistics line of a
 shift-comparison table, a solvent or reference line) or when no C-H bond can give its shifts (δC outside
@@ -57,6 +61,7 @@ OUT_NO_ORGANISM = "No organism named"
 OUT_NO_GBIF = "Organism not in GBIF"
 OUT_NOT_PLANT = "Organism not a plant"
 OUT_NOT_NP = "Not a natural product (discarded)"  # DISCARDED_STRUCTURES
+OUT_NO_STRUCTURE = "Compound without a usable structure"
 IN_SCOPE = "In scope: plant, journal article, open licence"
 # Rows that cannot be a cross-peak, applied after the paper and organism rules (first hit wins)
 DC_MIN = 0.0  # chemical-shift limits of a one-bond C-H correlation (ppm)
@@ -81,6 +86,7 @@ SCOPE_ORDER = (
     OUT_NO_GBIF,
     OUT_NO_ORGANISM,
     OUT_NOT_NP,
+    OUT_NO_STRUCTURE,
     *ROW_REASONS,
 )
 

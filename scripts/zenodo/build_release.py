@@ -140,7 +140,7 @@ def carbons_with_h(smiles: str) -> int:
 
 def coverage_tier(sp: pd.DataFrame, p: pd.DataFrame, structures: pd.DataFrame) -> pd.Series:
     """``Z.COVERAGE_TIERS`` name of each peak list of ``sp`` (index kept): its distinct 13C shifts in ``p`` over the
-    hydrogen-bearing carbons of its structure; '' without a structure or a hydrogen-bearing carbon."""
+    hydrogen-bearing carbons of its structure; '' without a hydrogen-bearing carbon."""
     n_c = sp.inchikey.map({k: carbons_with_h(sm) for k, sm in structures[["inchikey", "smiles"]].to_numpy()})
     shifts = pd.to_numeric(p.dC_ppm, errors="coerce").round(Z.COVERAGE_DECIMALS)
     distinct = shifts.groupby(p.spectrum_id).nunique()
@@ -483,8 +483,9 @@ def write_readme(out: Path = OUT) -> None:
         "artefacts the article names, products of in-vitro enzymatic reactions and mass-spectrometry fragment ions) "
         "are not included; derivatives an article prepared from an isolated compound are included when the article "
         "reports their HSQC data. A structure is the parent compound: the counter-ion of a salt is not kept, and a "
-        "racemate is registered without absolute configuration. Peak lists of compounds without a usable structure "
-        "are included, with an empty inchikey. Rows left out: duplicate cross-peaks, rows that are not a cross-peak "
+        "racemate is registered without absolute configuration. Every peak list belongs to a released structure: peak "
+        "lists of compounds without a usable structure are not included. Rows left out: duplicate cross-peaks, rows "
+        "that are not a cross-peak "
         "(exchangeable protons, statistics lines), cross-peaks outside the range of a C-H bond, rows the printed "
         "table does not show, peak lists that describe a polysaccharide, a lignin or an extract rather than one "
         "compound, digitised spots of HSQC figures that are not cross-peaks (t1-noise streaks, specks, grid lines, "

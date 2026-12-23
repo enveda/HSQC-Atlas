@@ -35,7 +35,8 @@ from a plant with a GBIF taxon ID, in a journal article with an open licence (CC
 structures that are not natural products of the plant (synthetic compounds, extraction artefacts the article names,
 products of in-vitro enzymatic reactions, mass-spectrometry fragment ions and a few derivatives; listed in
 `hsqc_atlas/constants/scope.py`) are left out with their compounds and peak lists; other derivatives an article prepared
-from an isolated compound are kept when it reports their HSQC data. A structure is the parent compound: the counter-ion
+from an isolated compound are kept when it reports their HSQC data. A peak list counts only when its compound has a
+usable structure, so every cross-peak belongs to one of the structures counted. A structure is the parent compound: the counter-ion
 of a salt is not kept, and a racemate is registered without absolute configuration. After the scope, rows that are not
 the article's own cross-peaks are left out as well (`hsqc_atlas/constants/scope.py`: duplicate rows, exchangeable protons
 and statistics or solvent lines, shifts outside the C-H range, and the rows the database flags in its `row_flag`

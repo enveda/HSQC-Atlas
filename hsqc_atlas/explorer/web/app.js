@@ -504,7 +504,7 @@ function showAbout() {
       ${Object.entries(META.routes).map(([k, v]) => `<tr><th>${esc(k)} route peak lists</th><td>${v.toLocaleString()}</td></tr>`).join("")}</table>
     <h2>How to read a record</h2><ul>
       <li><b>Record</b>: one peak list, a row of <span class="mono">spectra.csv</span>: one compound of one article (Table and Text routes) or one HSQC figure (Image route). The same structure read from several articles appears once per peak list; the record page links them.</li>
-      <li><b>Structure</b>: from <span class="mono">structures.csv</span> by InChIKey, drawn from RDKit 2D coordinates. A peak list of a compound without a usable structure is kept and flagged “no structure”.</li>
+      <li><b>Structure</b>: from <span class="mono">structures.csv</span> by InChIKey, drawn from RDKit 2D coordinates. Every peak list belongs to a structure of the release.</li>
       <li><b>Plant source</b>: the organism named for the peak list; when none is named, every plant source of the article (GBIF classification).</li>
       <li><b>Peak-list search</b>: the modified Hungarian distance of NMR-Networking with the defaults of the retrieval benchmark (σH 0.01, σC 0.2, zero padding), against the peaks of each record.</li></ul>
     <h2>Build report</h2>

@@ -3,8 +3,8 @@
 One record is one structure (full InChIKey). A structure has one or more peak lists (``spectra``), each read from
 one paper by one route; a peak list has its HSQC cross-peaks (``hsqc_peaks``). Papers and plant sources are their
 own tables. Only records in scope are released (``constants.scope``: a plant with a GBIF taxon ID, a journal article
-with an open licence, not a discarded structure); every HSQC-level pair in scope is kept, also those of compounds
-without a structure (their ``inchikey`` is empty).
+with an open licence, not a discarded structure, a compound with a usable structure); every peak list belongs to one
+of the structures released.
 
 Built by ``scripts/zenodo/build_release.py`` from HSQC-Atlas v1 and the scope tables of ``1_overview/1``.
 """
@@ -161,7 +161,7 @@ COLUMN_TEXT = {
         "spectrum_id": "Identifier of the peak list in this release",
         "compound_id": "Identifier of the entry: one compound of one article read by one route (Table and Text: one "
         "entry = one peak list; Image: one entry can have several figures)",
-        "inchikey": "Structure of the compound (structures.inchikey); empty when the compound has no usable structure",
+        "inchikey": "Structure of the compound (structures.inchikey)",
         "route": "How the peak list was read: Table (NMR data tables), Text (article prose), Image (HSQC figures, "
         "digitised)",
         "paper_id": "Source article (papers.paper_id)",
@@ -171,11 +171,11 @@ COLUMN_TEXT = {
         "compound only by a number or a class",
         "molecular_formula": "Molecular formula of the structure (RDKit, from smiles_final); empty when there is no "
         "structure",
-        "structure_confidence": "Confidence of the structure (High, Low); empty when there is no structure",
+        "structure_confidence": "Confidence of the structure (High, Low)",
         "hsqc_type": "Image route: standard or edited (multiplicity-edited) HSQC",
         "coverage_tier": "Coverage of the peak list: distinct 13C shifts (rounded to 0.01 ppm) divided by the number "
         "of hydrogen-bearing carbons of the structure; complete 80-120 %, partial 50-80 %, over above 120 %, low "
-        "below 50 %; empty when the peak list has no structure",
+        "below 50 %",
     },
     HSQC_PEAKS: {
         "spectrum_id": "Peak list (spectra.spectrum_id)",
