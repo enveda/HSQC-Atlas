@@ -132,6 +132,26 @@ def blank_j_equal_to_shift(j: pd.Series, dh: pd.Series) -> pd.Series:
     return j.where(~own, "")
 
 
+def carbons_with_h(smiles: str) -> int:
+    """Carbon atoms of ``smiles`` that bear at least one hydrogen."""
+    mol = Chem.MolFromSmiles(smiles)
+    return sum(1 for a in mol.GetAtoms() if a.GetAtomicNum() == 6 and a.GetTotalNumHs() > 0) if mol else 0
+
+
+def coverage_tier(sp: pd.DataFrame, p: pd.DataFrame, structures: pd.DataFrame) -> pd.Series:
+    """``Z.COVERAGE_TIERS`` name of each peak list of ``sp`` (index kept): its distinct 13C shifts in ``p`` over the
+    hydrogen-bearing carbons of its structure; '' without a structure or a hydrogen-bearing carbon."""
+    n_c = sp.inchikey.map({k: carbons_with_h(sm) for k, sm in structures[["inchikey", "smiles"]].to_numpy()})
+    shifts = pd.to_numeric(p.dC_ppm, errors="coerce").round(Z.COVERAGE_DECIMALS)
+    distinct = shifts.groupby(p.spectrum_id).nunique()
+    cov = sp.spectrum_id.map(distinct).fillna(0) / n_c.where(n_c > 0)
+    out = pd.Series("", index=sp.index)
+    for name, low, inclusive in Z.COVERAGE_TIERS:
+        hit = (cov >= low) if inclusive else (cov > low)
+        out[hit & (out == "")] = name
+    return out
+
+
 def inchi_of(smiles: str) -> tuple[str, str]:
     m = Chem.MolFromSmiles(smiles)
     if m is None:
@@ -286,6 +306,9 @@ def main(offline: bool) -> None:
         {k: formula_of(sm) for k, sm in tsv("structures.tsv")[["inchikey", "smiles"]].to_numpy()}
     ).fillna("")
     P["spectrum_id"] = P.peak_list.map(SP.set_index("peak_list").spectrum_id)
+    SP["coverage_tier"] = coverage_tier(SP, P, tsv("structures.tsv"))
+    tiers = SP.coverage_tier[SP.inchikey != ""].value_counts().to_dict()
+    print(f"coverage tiers of the peak lists with a structure: {tiers}")
 
     # ---- structures ---------------------------------------------------------------------------------------------
     st = tsv("structures.tsv")

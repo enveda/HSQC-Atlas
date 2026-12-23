@@ -26,6 +26,11 @@ CITATION_ARTICLE = (
 )
 RELEASE_DIR = "zenodo"  # under data/
 
+# coverage of a peak list = distinct 13C shifts (rounded to 0.01 ppm) / carbons bearing a hydrogen in its structure;
+# its tier is the first row whose lower bound (inclusive) the coverage reaches, from the top
+COVERAGE_DECIMALS = 2
+COVERAGE_TIERS = (("over", 1.2, False), ("complete", 0.8, True), ("partial", 0.5, True), ("low", 0.0, True))
+# (name, lower bound, inclusive): over > 1.2; complete 0.8-1.2; partial 0.5-0.8; low < 0.5
 SPECTRUM_ID_PREFIX = "S"
 SPECTRUM_ID_DIGITS = 6
 
@@ -58,6 +63,7 @@ COLUMNS = {
         "molecular_formula",
         "structure_confidence",
         "hsqc_type",
+        "coverage_tier",
     ],
     HSQC_PEAKS: [
         "spectrum_id",
@@ -167,6 +173,9 @@ COLUMN_TEXT = {
         "structure",
         "structure_confidence": "Confidence of the structure (High, Low); empty when there is no structure",
         "hsqc_type": "Image route: standard or edited (multiplicity-edited) HSQC",
+        "coverage_tier": "Coverage of the peak list: distinct 13C shifts (rounded to 0.01 ppm) divided by the number "
+        "of hydrogen-bearing carbons of the structure; complete 80-120 %, partial 50-80 %, over above 120 %, low "
+        "below 50 %; empty when the peak list has no structure",
     },
     HSQC_PEAKS: {
         "spectrum_id": "Peak list (spectra.spectrum_id)",
