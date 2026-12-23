@@ -40,9 +40,11 @@ import pandas as pd
 from rdkit import Chem, RDLogger
 from rdkit.Chem.rdMolDescriptors import CalcMolFormula
 
+from hsqc_atlas.constants import external_nmr_dbs as X
 from hsqc_atlas.constants import hsqc_atlas as M
 from hsqc_atlas.constants import metadata as MD
 from hsqc_atlas.constants import paths
+from hsqc_atlas.constants import public_dbs as PDB
 from hsqc_atlas.constants import structures as STR
 from hsqc_atlas.constants import zenodo as Z
 from hsqc_atlas.utils.exp_db import _acquisition_fields
@@ -328,6 +330,18 @@ def main(offline: bool) -> None:
         f"{int((cand.pubchem_inchikey == '').sum()):,}"
     )
     st["pubchem_cid"] = st.inchikey.map(cand[cand.same].groupby("inchikey").cid.agg(join)).fillna("")
+    # novel in stereochemistry only: the full InChIKey is in no other structure collection, its InChIKey-14 is
+    sets = pd.read_csv(paths.OUTPUT / "2_external_nmr_dbs" / X.STRUCTURE_SETS_NAME, sep="\t", **M.READ_CSV_KW)
+    known = set(sets.loc[sets.source != "hsqc_atlas", "inchikey"]) | set(
+        pd.read_parquet(OV / PDB.COCONUT_SDF_KEYS, columns=["inchikey"]).inchikey
+    )
+    known.discard("")
+    known14 = {k[:14] for k in known}
+    st["stereo_only_novel"] = ~st.inchikey.isin(known) & st.inchikey.str[:14].isin(known14)
+    print(
+        f"structures in no other collection {int((~st.inchikey.isin(known)).sum()):,}; of these, InChIKey-14 known "
+        f"(stereo_only_novel) {int(st.stereo_only_novel.sum()):,}"
+    )
     st = st.rename(columns={"smiles": "smiles_final"}).sort_values("inchikey")
 
     # ---- papers -------------------------------------------------------------------------------------------------
@@ -442,7 +456,7 @@ def write_readme(out: Path = OUT) -> None:
         "",
         "Every record comes from an organism of the GBIF kingdom Plantae (land plants and red and green algae) with "
         "a GBIF taxon ID, in a journal article whose licence allows reuse, including commercial (CC BY, CC BY-SA, "
-        "CC BY-ND, CC0). Structures that are not natural products of the organism (synthetic compounds, extraction "
+        "CC0). Structures that are not natural products of the organism (synthetic compounds, extraction "
         "artefacts the article names, products of in-vitro enzymatic reactions and mass-spectrometry fragment ions) "
         "are not included; derivatives an article prepared from an isolated compound are included when the article "
         "reports their HSQC data. A structure is the parent compound: the counter-ion of a salt is not kept, and a "

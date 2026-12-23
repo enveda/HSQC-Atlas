@@ -31,7 +31,7 @@ If you use this code or the database, please cite:
 
 HSQC-Atlas collects experimental HSQC peak lists (paired 13C and 1H shifts) with their structures and metadata from the
 natural-product literature, through three extraction routes: tables, text and images. Every analysis uses records
-from a plant with a GBIF taxon ID, in a journal article with an open licence (CC BY, CC BY-SA, CC BY-ND or CC0);
+from a plant with a GBIF taxon ID, in a journal article with an open licence (CC BY, CC BY-SA or CC0);
 structures that are not natural products of the plant (synthetic compounds, extraction artefacts the article names,
 products of in-vitro enzymatic reactions, mass-spectrometry fragment ions and a few derivatives; listed in
 `hsqc_atlas/constants/scope.py`) are left out with their compounds and peak lists; other derivatives an article prepared

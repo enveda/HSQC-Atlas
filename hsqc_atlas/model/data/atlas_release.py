@@ -21,7 +21,7 @@ ATLAS_SOURCE = "HSQC-Atlas"
 #: The licence code of a row the paper model may use (``licence.paper_open``).
 RELEASE_LICENCE_CODE = "A"
 #: Licences of the release, all with commercial use permitted (its README). Another value stops the conversion.
-RELEASE_LICENCES = frozenset({"CC BY", "CC BY-SA", "CC BY-ND", "CC0 / public domain"})
+RELEASE_LICENCES = frozenset({"CC BY", "CC BY-SA", "CC0 / public domain"})
 #: ``pair_source`` values of a pair that was built by joining a 1H and a 13C list by atom position.
 POSITION_JOINED = frozenset({"cross_table_by_position", "positional_join_prose_lists"})
 _ATLAS_LICENCE_TEXT = "HSQC-Atlas; paper licence in notes"

@@ -17,8 +17,8 @@ preprints (posted-content), supporting-information DOIs (component), proceedings
 paper missing from the register takes the ``work_type`` of the route's own Papers sheet (Table, then Text), which uses
 the same Crossref words.
 
-**Open licence.** The paper's licence (``Licenses.csv`` of each route) is CC BY, CC BY-SA, CC BY-ND or CC0 / public
-domain, an open licence that allows reuse.
+**Open licence.** The paper's licence (``Licenses.csv`` of each route) is CC BY, CC BY-SA or CC0 / public domain, an
+open licence that allows reuse and derivative works.
 
 **A natural product.** A structure in ``DISCARDED_STRUCTURES`` is not a plant natural product (read from its paper:
 semi-synthetic derivatives, possible extraction artefacts, a synthetic compound, an enzymatic product, a
@@ -47,8 +47,8 @@ ARTICLE_TYPE_KEEP = ("journal-article",)
 ARTICLE_TYPE_FALLBACK_SHEETS = ("B", "C")  # routes whose Papers.csv carries work_type (route A has no Papers sheet)
 
 LICENCE_SHEET = "Licenses.csv"  # one row per paper, in every route folder
-LICENCE_COLUMN = "license_tier"
-LICENCE_KEPT = "A"  # CC BY, CC BY-SA, CC BY-ND or CC0 / public domain
+LICENCE_COLUMN = "license_category"
+LICENCE_KEPT = ("CC BY", "CC BY-SA", "CC0 / public domain")
 
 # Why a record is out, first hit wins (one reason per record)
 OUT_NOT_ARTICLE = "Not a journal article"

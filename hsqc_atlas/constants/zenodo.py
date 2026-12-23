@@ -45,6 +45,7 @@ COLUMNS = {
         "npclassifier_pathway",
         "npclassifier_superclass",
         "npclassifier_class",
+        "stereo_only_novel",
     ],
     SPECTRA: [
         "spectrum_id",
@@ -146,6 +147,9 @@ COLUMN_TEXT = {
         "npclassifier_pathway": "NPClassifier pathway of smiles_final (GNPS2 NPClassifier)",
         "npclassifier_superclass": "NPClassifier superclass of smiles_final",
         "npclassifier_class": "NPClassifier class of smiles_final",
+        "stereo_only_novel": "True when the full InChIKey is in none of the compared structure collections (COCONUT "
+        "and the NMR databases of the structure-set comparison) but its InChIKey-14 (the skeleton without "
+        "stereochemistry) is in at least one; False otherwise",
     },
     SPECTRA: {
         "spectrum_id": "Identifier of the peak list in this release",
