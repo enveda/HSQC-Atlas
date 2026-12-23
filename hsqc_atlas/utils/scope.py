@@ -151,7 +151,7 @@ def paper_licences(papers: pd.DataFrame, snapshot: Path) -> pd.DataFrame:
     )
     licence = lic.drop_duplicates("paper_id").set_index("paper_id")[S.LICENCE_COLUMN]
     out = papers.copy()
-    out["open_licence"] = out.paper_id.map(licence) == S.LICENCE_KEPT
+    out["open_licence"] = out.paper_id.map(licence).isin(S.LICENCE_KEPT)
     return out
 
 

@@ -40,9 +40,11 @@ import pandas as pd
 from rdkit import Chem, RDLogger
 from rdkit.Chem.rdMolDescriptors import CalcMolFormula
 
+from hsqc_atlas.constants import external_nmr_dbs as X
 from hsqc_atlas.constants import hsqc_atlas as M
 from hsqc_atlas.constants import metadata as MD
 from hsqc_atlas.constants import paths
+from hsqc_atlas.constants import public_dbs as PDB
 from hsqc_atlas.constants import structures as STR
 from hsqc_atlas.constants import zenodo as Z
 from hsqc_atlas.utils.exp_db import _acquisition_fields
@@ -128,6 +130,26 @@ def blank_j_equal_to_shift(j: pd.Series, dh: pd.Series) -> pd.Series:
     dhn = pd.to_numeric(dh, errors="coerce")
     own = jn.notna() & dhn.notna() & np.isclose(jn, dhn, atol=Z.J_IS_SHIFT_TOL)
     return j.where(~own, "")
+
+
+def carbons_with_h(smiles: str) -> int:
+    """Carbon atoms of ``smiles`` that bear at least one hydrogen."""
+    mol = Chem.MolFromSmiles(smiles)
+    return sum(1 for a in mol.GetAtoms() if a.GetAtomicNum() == 6 and a.GetTotalNumHs() > 0) if mol else 0
+
+
+def coverage_tier(sp: pd.DataFrame, p: pd.DataFrame, structures: pd.DataFrame) -> pd.Series:
+    """``Z.COVERAGE_TIERS`` name of each peak list of ``sp`` (index kept): its distinct 13C shifts in ``p`` over the
+    hydrogen-bearing carbons of its structure; '' without a structure or a hydrogen-bearing carbon."""
+    n_c = sp.inchikey.map({k: carbons_with_h(sm) for k, sm in structures[["inchikey", "smiles"]].to_numpy()})
+    shifts = pd.to_numeric(p.dC_ppm, errors="coerce").round(Z.COVERAGE_DECIMALS)
+    distinct = shifts.groupby(p.spectrum_id).nunique()
+    cov = sp.spectrum_id.map(distinct).fillna(0) / n_c.where(n_c > 0)
+    out = pd.Series("", index=sp.index)
+    for name, low, inclusive in Z.COVERAGE_TIERS:
+        hit = (cov >= low) if inclusive else (cov > low)
+        out[hit & (out == "")] = name
+    return out
 
 
 def inchi_of(smiles: str) -> tuple[str, str]:
@@ -284,6 +306,9 @@ def main(offline: bool) -> None:
         {k: formula_of(sm) for k, sm in tsv("structures.tsv")[["inchikey", "smiles"]].to_numpy()}
     ).fillna("")
     P["spectrum_id"] = P.peak_list.map(SP.set_index("peak_list").spectrum_id)
+    SP["coverage_tier"] = coverage_tier(SP, P, tsv("structures.tsv"))
+    tiers = SP.coverage_tier[SP.inchikey != ""].value_counts().to_dict()
+    print(f"coverage tiers of the peak lists with a structure: {tiers}")
 
     # ---- structures ---------------------------------------------------------------------------------------------
     st = tsv("structures.tsv")
@@ -328,6 +353,18 @@ def main(offline: bool) -> None:
         f"{int((cand.pubchem_inchikey == '').sum()):,}"
     )
     st["pubchem_cid"] = st.inchikey.map(cand[cand.same].groupby("inchikey").cid.agg(join)).fillna("")
+    # novel in stereochemistry only: the full InChIKey is in no other structure collection, its InChIKey-14 is
+    sets = pd.read_csv(paths.OUTPUT / "2_external_nmr_dbs" / X.STRUCTURE_SETS_NAME, sep="\t", **M.READ_CSV_KW)
+    known = set(sets.loc[sets.source != "hsqc_atlas", "inchikey"]) | set(
+        pd.read_parquet(OV / PDB.COCONUT_SDF_KEYS, columns=["inchikey"]).inchikey
+    )
+    known.discard("")
+    known14 = {k[:14] for k in known}
+    st["stereo_only_novel"] = ~st.inchikey.isin(known) & st.inchikey.str[:14].isin(known14)
+    print(
+        f"structures in no other collection {int((~st.inchikey.isin(known)).sum()):,}; of these, InChIKey-14 known "
+        f"(stereo_only_novel) {int(st.stereo_only_novel.sum()):,}"
+    )
     st = st.rename(columns={"smiles": "smiles_final"}).sort_values("inchikey")
 
     # ---- papers -------------------------------------------------------------------------------------------------
@@ -442,7 +479,7 @@ def write_readme(out: Path = OUT) -> None:
         "",
         "Every record comes from an organism of the GBIF kingdom Plantae (land plants and red and green algae) with "
         "a GBIF taxon ID, in a journal article whose licence allows reuse, including commercial (CC BY, CC BY-SA, "
-        "CC BY-ND, CC0). Structures that are not natural products of the organism (synthetic compounds, extraction "
+        "CC0). Structures that are not natural products of the organism (synthetic compounds, extraction "
         "artefacts the article names, products of in-vitro enzymatic reactions and mass-spectrometry fragment ions) "
         "are not included; derivatives an article prepared from an isolated compound are included when the article "
         "reports their HSQC data. A structure is the parent compound: the counter-ion of a salt is not kept, and a "
