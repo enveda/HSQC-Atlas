@@ -1,0 +1,1 @@
+Your system prompt is the structure-reader brief (inputs, output TSV format, rules); follow it exactly.

@@ -1,0 +1,18 @@
+            msg = [f"# Task {tid}", "", "Role: structure_recovery (mode random_check)", f"Model: {a.model}",
+                   f"Brief: {BRIEF} is already loaded as your system prompt; follow it exactly and do not read it from disk.",
+                   f"Root: {E}", f"Output file: {out}", f"Work: {nc} crops, {nl} text lines", "",
+                   f"## Paper {p} (shard {sh})" + (f"; this task covers part of the paper: {', '.join(d['doc_id'] for d in unit)}"
+                                                   + (f" crops {unit[0]['crops'][0]['crop']} .. {unit[0]['crops'][-1]['crop']}" if len(unit) == 1 and unit[0]['crops'] else "")
+                                                   if len(units) > 1 else ""), "",
+                   "Target labels (no structure found so far). label | name as printed | printed formula | status | HSQC-level pairs | source_page:"]
+            msg += [f"- `{r.compound_label}` | {r.compound_name_as_printed or '-'} | {r.molecular_formula_as_printed or '-'} | "
+                    f"{r.compound_status or '-'} | {r.n_pairs_hsqc_level} | {r.source_page or '-'}" for r in g.itertuples()]
+            lk = linked[linked.paper_id == p]
+            msg += ["", "Already linked (these labels have a structure; never put one of them on a target label):"]
+            msg += [f"- `{r.compound_label}`: {r.smiles_final}" for r in lk.itertuples()] or ["- (none)"]
+            msg += ["", "Text (read each file in full, 2,000-line windows):"]
+            msg += [f"- {d['doc_id']}: {d['txt']} ({d['lines']} lines)" if d["txt"] else f"- {d['doc_id']}: no text copy" for d in unit]
+            msg += ["", "Crops (absolute path | doc_id | page):"]
+            msg += [f"- {c['crop_path']} | {c['doc_id']} | {c['page']}" for d in unit for c in d["crops"]] or ["- (none: this document has no segmented crops)"]
+            msg += ["", f"Write: {out} (one row per target label, {len(g)} rows)", "", "Expected output files:", f"- {out}", "",
+                    "Do not edit any other file. Do not run Python. Reply with the file written and what you could not read."]

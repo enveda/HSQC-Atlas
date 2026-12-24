@@ -5,6 +5,8 @@ and draw its figures, the retrieval benchmark against predicted HSQC spectra, an
 ranks candidate structures for an HSQC peak list.
 
 The data needed to reproduce the study can be found on [Zenodo](https://doi.org/10.5281/zenodo.24566285).
+Supplementary Table S3, the prompts the pipeline sent to language models, is in
+[`supplementary/table_s3/`](supplementary/table_s3/README.md).
 
 ## Citation
 
@@ -131,6 +133,7 @@ notebooks/             # the analysis, run in order (see below)
 scripts/               # the peak-list lookup of the retrieval benchmark (hours on many cores); the data release
 tests/                 # pytest suite
 assets/fonts/          # Liberation Sans, Arial's stand-in (SIL Open Font License)
+supplementary/table_s3/ # Supplementary Table S3: the language-model prompts of the pipeline, their tables and SHA-256 sums
 data/                  # inputs and intermediates (not git-tracked)
 figures/               # the figures (not git-tracked)
 ```

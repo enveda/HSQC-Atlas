@@ -1,0 +1,14 @@
+Blind precision check for a literature classifier. File: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/relabel_classifier-only_sample200.tsv (tab-separated; header; columns doi, journal, year, source_feed, old_label, new_label, reasons, title, abstract). Judge ONLY data rows 1-100 (the first 100 rows after the header). Use the title and abstract only (no web access needed; do not fetch anything). Python if needed: <PROJECT_ROOT>/.venv-1/bin/python -I. Do not edit any file except your output.
+
+Question per paper: is this a PLANT natural-product chemistry paper in which compounds were isolated (or purified) from a plant / plant part / plant-derived material and their structures were identified or assigned, so the full text very likely contains 1H/13C NMR data (tables, text or SI) for named compounds? Known compounds count as yes; the paper does NOT need to report new compounds.
+
+Verdict codes (pick exactly one):
+- YES: plant source, compounds isolated, structures identified (NMR likely).
+- LIKELY: plant source and isolation probable but the abstract is thin or missing (title only).
+- NO_NONPLANT: the source is fungal, endophytic, marine, algal, bacterial, insect, animal, human, or synthetic.
+- NO_NOT_ISOLATION: plant source but no compound isolation (extract bioactivity / pharmacology, nanoparticles, analytical profiling or quantification, agronomy, genetics, polysaccharide bulk characterisation, reviews).
+- NO_OTHER: anything else (state why).
+
+Write <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/precision_pass1_rows001-100.tsv with columns row (1-100), doi, verdict, reason (<= 15 words). Then a second pass: re-read 20 of your own verdicts chosen at random (seed them with Python random.seed(1)) and confirm or correct them; record corrections.
+
+Final answer (under 150 words): counts per verdict, precision = (YES + LIKELY) / 100, the main failure patterns with 2-3 example DOIs each, and the number of second-pass corrections.

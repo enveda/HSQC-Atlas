@@ -1,0 +1,35 @@
+    def paper_block(i, n, p, cp, out_dir):
+        lab = L[L.paper_id == p]
+        lk = linked[linked.paper_id == p]
+        b = [f"## Paper {i} of {n}: {p} (class {pcls[p]}; shard {shard_of[p]})", "",
+             "Wanted labels (HSQC-level compounds with no structure; find the drawing of each). label | name as printed | printed formula | status | HSQC-level pairs | source_page:"]
+        b += [f"- `{r.compound_label}` | {r.compound_name_as_printed or '-'} | {r.molecular_formula_as_printed or '-'} | {r.compound_status or '-'} | "
+              f"{r.n_pairs_hsqc_level} | {r.source_page or '-'}" for r in lab.itertuples()]
+        b += ["", "Already linked (these labels have a structure; never put them on another drawing):"]
+        b += [f"- `{r.compound_label}`: {r.smiles_final}" for r in lk.itertuples()] or ["- (none)"]
+        b += ["", "Page text (Read the file with the offset and limit given; each range is one page):"]
+        for d, (txt, rg) in pages_of[p].items():
+            if not txt:
+                b.append(f"- {d}: no text copy; use the crops only")
+            elif rg:
+                b.append(f"- {d}: {txt} -- " + "; ".join(f"p{q} offset {s} limit {k}" for q, s, k in rg))
+        b += ["", "Crops (absolute path | doc_id | page | class | what the first read found):"]
+        b += [f"- {r.crop_path} | {r.doc_id} | {r.page} | {r.crop_class} | {r.known}" for r in cp.itertuples()]
+        b += ["", "Write: " + "; ".join(f"{out_dir / (d + '.tsv')} ({k} crops)" for d, k in cp.groupby('doc_id', sort=False).size().items()), ""]
+        return b
+            msg = [f"# Task {bid}", "", f"Role: {ROLE} (mode {mode})", f"Model: {model}",
+                   f"Brief: {BRIEF} is already loaded as your system prompt; follow it exactly and do not read it from disk.",
+                   f"Root: {E}", f"Output directory: {out_dir}", f"Work units: {w} crops in {len(units)} papers", ""]
+            exp = []
+            for i, p in enumerate(units, 1):
+                cp = cc[cc.paper_id == p]
+                msg += paper_block(i, len(units), p, cp, out_dir)
+                exp += [str(out_dir / f"{d}.tsv") for d in dict.fromkeys(cp.doc_id)]
+                plan_p.append(dict(mode=mode, batch_id=bid, paper_id=p, shard=shard_of[p], paper_class=pcls[p],
+                                   n_wanted=int((L.paper_id == p).sum()), n_linked=int((linked.paper_id == p).sum()), n_crops=len(cp),
+                                   n_docs=cp.doc_id.nunique(), n_text_pages=sum(len(rg) for _, rg in pages_of[p].values())))
+                plan_c += [dict(mode=mode, batch_id=bid, **r) for r in cp.to_dict("records")]
+            msg += ["Expected output files:"] + [f"- {x}" for x in exp] + [
+                "", "Turn economy: read every crop and every page range of a paper in ONE turn with parallel Read calls, then write "
+                    "that paper's files in ONE turn with parallel Write calls. Never re-read a file. Do not list directories.",
+                "Do not edit any other file. Do not run Python. Reply with the files written and what you could not read."]

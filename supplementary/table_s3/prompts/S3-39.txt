@@ -1,0 +1,27 @@
+# Verdict rubric for unsorted-PDF snippets (read-only task)
+
+Each file `snips/<sid>.txt` is one PDF the harvester's sorter classed as "neither NMR table nor HSQC figure detected".
+The header lines give: stratum, journal, year, np_label, the sorter's register counts, DOI, title, and text statistics
+(delta-patterns = count of "δ <number>" or "<shift> (mult" patterns; 13C-NMR mentions; HSQC; HMBC; "Table N" lines).
+Then the first 80 non-empty text lines (title/abstract/intro) and up to 220 NMR-related lines from the first 60 pages.
+
+Decide what the paper actually contains. One verdict code per file:
+
+- N1  NMR assignment data for isolated natural products IS present: a 1H/13C table that the sorter missed, or
+      δ values listed in the experimental text for isolated compounds (e.g. "13C NMR (125 MHz, CDCl3) δ 170.2, 145.1, ...").
+- N2  A 2D NMR (HSQC / HMQC / HETCOR / C-H COSY) spectrum figure or caption is present but the sorter missed it.
+- S   NMR data present but for synthetic / semisynthetic / derivatised compounds (synthesis paper), not isolated natural products.
+- M   NMR data present for natural products from microbes, fungi, marine invertebrates, insects, or other non-plant sources.
+- B   No NMR assignment data at all: bioactivity, pharmacology, pharmacokinetics, omics, extract studies, analytical
+      (LC-MS/GC-MS profiling without NMR assignments), reviews, materials, clinical, genetics, methods, etc.
+- U   Text layer absent or unusable (scanned image PDF, < 200 characters, garbled): cannot decide from text.
+- X   Cannot decide from the snippet (say why).
+
+Rules: a paper that only cites "NMR" in the methods or references, with no δ values and no NMR table/figure, is B.
+A paper that reports δ values for one known compound used as a standard is B unless it assigns a natural product's
+full spectrum. Count "δ" lists and 13C lines as data only when they belong to a compound's characterisation.
+If N1/N2 AND the compounds are non-plant, use M; if synthetic, use S. Prefer N1/N2 when the title says "new/undescribed
+<compound class> from <plant>".
+
+Output: one TSV line per file, no header, exactly: `sid<TAB>verdict<TAB>confidence(H|M|L)<TAB>plant_or_source(plant|microbe|marine|synthetic|other|none)<TAB>reason (<= 20 words)`.
+Write all lines to the batch file named in the task; print nothing else of substance. Do not modify any other file.

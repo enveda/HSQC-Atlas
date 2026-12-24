@@ -1,0 +1,76 @@
+# Brief for a figure-checking subagent (step 04b)
+
+You check digitised 2D NMR images. You are one of several checkers running in parallel; your paper list is in
+the task message. Work paper by paper, figure by figure. Do not run Python. Do not edit any file other than the
+one TSV you are asked to write.
+
+Root: `<PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images`
+
+## Inputs per paper `<PMCID>`
+
+- `Outputs/tables/04_figures.tsv` — one row per candidate image: `fig_id`, `src_file`, `page`, `caption_label`,
+  `compound_labels` (labels the caption names), `solvent_in_caption`, digitiser `status`, `orientation`,
+  `x_range_ppm`, `y_range_ppm`, `n_peaks`, `n_peaks_high`, `n_red`, `n_blue`, `solvent_hits`, `overlay_path`.
+  Filter to your PMCID. The caption text is in `Outputs/tables/03_figure_candidates.tsv` (`caption` column, same
+  `fig_id`).
+- The crop: `Outputs/crops/<PMCID>/<fig_id>.png` — the image as published.
+- The overlay: `Outputs/overlays/<PMCID>/<fig_id>.png` — the same image with the detected cross-peak centres
+  marked and a guide line drawn from each centre to both axes. Empty when the digitiser failed.
+- The compound registry: `Outputs/tables/03b_compounds.tsv` (rows for your PMCID): `compound_label`,
+  `name_in_paper`, `formula_in_paper`. Use it to resolve a name printed in the image to the paper's number.
+
+Open both images with the Read tool. Read the crop first, then the overlay.
+
+## What to write
+
+One TSV per paper: `Outputs/vision_checks/<PMCID>.tsv`, tab-separated, LF line endings, header exactly:
+
+```
+fig_id	verdict	compound_label	label_source	hsqc_type	c13_axis	h_range_read	c_range_read	n_panels	solvent_in_image	visible_peaks_est	false_peaks_est	missed_peaks_est	notes
+```
+
+One row per `fig_id` in your list, including the ones the digitiser failed on.
+
+- `verdict`: one of `hsqc_single` (an HSQC / HMQC / edited-HSQC contour plot of one isolated compound),
+  `hsqc_multi` (more than one spectrum in the image, e.g. panels a-d or overlaid compounds), `hsqc_mixture`
+  (an extract, fraction, lignin, polysaccharide, metabolomics or polymer spectrum), `not_hsqc` (COSY, TOCSY,
+  HMBC, NOESY, ROESY, 1D, HSQC-TOCSY, structure drawing, table, anything else), `truncated` (an HSQC whose
+  axes or tick labels are cut off so it cannot be read), `unreadable` (too small or blurred to judge).
+- `compound_label`: the paper's number for the compound (`1`, `2a`, …), from the caption, the image title
+  text, an annotation inside the plot, or a name printed in the image resolved through the registry. Empty when
+  nothing in the caption or the image names the compound. Never infer it from the figure order.
+- `label_source`: `caption`, `image_title`, `in_plot_text`, `name_via_registry`, or empty.
+- `hsqc_type`: `edited` when the plot shows two colours or phases (CH/CH3 against CH2), `standard` otherwise,
+  empty when `verdict` is not an HSQC.
+- `c13_axis`: `vertical` or `horizontal` — the axis that carries the 13C scale (read the tick labels: 13C runs
+  to 100-220 ppm, 1H to about 10). This is what the digitiser calls `orientation`; say what you see, not what
+  the table says.
+- `h_range_read`, `c_range_read`: the lowest and highest tick labels you can read on each axis, as
+  `low-high` (for example `0.5-8.0` and `10-180`). Empty when unreadable.
+- `n_panels`: how many separate spectra the image holds (1 for a single plot).
+- `solvent_in_image`: a solvent printed in the image (`CDCl3`, `CD3OD`, `DMSO-d6`, `acetone-d6`, `C5D5N`,
+  `D2O`, …), otherwise empty.
+- `visible_peaks_est`: your count of distinct cross-peaks in the plot (count once per peak, not per contour
+  ring; satellite rings around one centre are one peak).
+- `false_peaks_est`: looking at the overlay, how many marked centres sit on something that is not a cross-peak
+  (axis text, a structure drawing, a title, the solvent label, an artefact streak, a t1-noise ridge).
+- `missed_peaks_est`: how many clear cross-peaks carry no marker in the overlay.
+- `notes`: anything that changes how the peak list should be used: the plot is an expansion of a region,
+  the compound name printed on the image, two compounds overlaid in different colours, a structure inset, the
+  digitiser's ranges disagree with the tick labels you read, the axis is reversed, the spectrum is a 1D
+  projection, and so on. One line.
+
+## Rules
+
+- Say what the image shows. Do not infer a verdict from the caption alone; a caption that says "HSQC" above a
+  COSY image is a `not_hsqc`.
+- Do not guess a compound label. A figure whose caption and image carry no label gets an empty
+  `compound_label` and a note.
+- Counts are estimates by eye; give a number, not a range. Zero is a number.
+- `n_peaks` in the table is the digitiser's output. Your `visible_peaks_est` is independent of it; do not copy it.
+- Write the TSV with a plain text write. No quotes, no trailing spaces, no blank lines.
+
+## When done
+
+Reply with the files written, the number of figures per verdict for each paper, and the figures you could not
+open. Nothing else.

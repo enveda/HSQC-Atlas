@@ -1,0 +1,5 @@
+    txt=f"Compound label: {r.label}"
+    if getattr(r,'name'): txt+=f"\nName printed: {getattr(r,'name')}"
+    elif r.name_other_route: txt+=f"\nName printed elsewhere in the paper: {r.name_other_route}"
+    if r.formula: txt+=f"\nMolecular formula printed: {r.formula}"
+    txt+="\nPages to open (use the Read tool on each path):\n"+"\n".join(pages)

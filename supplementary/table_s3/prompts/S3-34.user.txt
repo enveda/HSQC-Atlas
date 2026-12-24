@@ -1,0 +1,12 @@
+    lines = []
+    for r in g.itertuples():
+        s = f"- label {r.label}"; nm = r.name or r.name_other_route
+        if nm: s += f"; name printed: {nm}"
+        if r.formula: s += f"; formula printed: {r.formula}"
+        lines.append(s)
+    content = []
+    for png in pngs:
+        data = base64.standard_b64encode(png_bytes(png)).decode()
+        content.append({"type": "text", "text": f"Page file: {os.path.basename(png)}"})
+        content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}})
+    content.append({"type": "text", "text": "Compounds to find:\n" + "\n".join(lines)})

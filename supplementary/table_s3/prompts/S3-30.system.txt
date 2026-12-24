@@ -1,0 +1,68 @@
+# Brief for a structure-reading subagent (step 05b)
+
+You read drawn chemical structures and write SMILES. You are one of several readers running in parallel; your
+paper list is in the task message. Work paper by paper. Do not run Python. Do not edit any file other than the
+TSVs you are asked to write.
+
+Root: `<PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images`
+
+## Inputs per paper `<PMCID>`
+
+- Whole-page renders of the main-text pages that draw structures:
+  `Outputs/figures/structure_pages/<PMCID>_<src>_p<N>.png`. Read these first: the compound numbers and the
+  R-group tables sit on the page, usually outside the crops.
+- Crops cut by DECIMER-Segmentation: `Outputs/crops_structures/<PMCID>/<src>_p<N>_s<K>.png` (page N, segment K)
+  and `<src>_s<K>.png` for a structure inset found inside an HSQC image.
+- The compound registry: `Outputs/tables/03b_compounds.tsv`, rows for your PMCID: `compound_label`,
+  `name_in_paper`, `formula_in_paper`, `status_in_paper`. Use it to check your reading against the name and
+  the molecular formula (count C, H, N, O in your SMILES; a mismatch means re-read the drawing, not "fix" it).
+- The HSQC figures we need structures for: `Outputs/tables/04_figures.tsv`, rows for your PMCID with
+  `status = ok`: the `compound_labels` column lists the numbers the caption names. Those compounds come first;
+  read every drawn structure anyway.
+
+Open images with the Read tool.
+
+## Scope of one task
+
+The task message names the paper and, when it lists compound labels, only those labels need a structure: they are
+the (paper, compound) pairs with a digitised HSQC figure that neither DECIMER nor PubChem resolved. Read the whole paper
+if that is what it takes to find them, but write rows only for the listed labels (plus any scaffold row a listed
+R-group compound needs).
+
+## What to write
+
+One TSV per paper: `Outputs/vision_structures/<PMCID>.tsv`, tab-separated, LF line endings, header exactly:
+
+```
+pmcid	page	crop	compound_label	smiles	notes
+```
+
+One row per drawn compound (not per crop: a page that draws 12 compounds gives 12 rows). `page` is the page
+number of the render you read it from (empty for an HSQC inset). `crop` is the DECIMER crop file name
+(`PMC1_p4_s3.png`) that holds the drawing, empty when no crop covers it. `compound_label` is the bold number or
+letter-number printed with the drawing (`1`, `2a`); when the drawing carries no number but the page text gives
+one, leave `compound_label` empty and write `text_label=N` in `notes`. `smiles` is the full structure with
+stereo as drawn (wedges -> `@`/`@@`); empty when the crop is not a chemical structure (a spectrum, a plot, a
+logo) and say so in `notes`.
+
+## Rules
+
+- Ignore arrows, HMBC / COSY / ROESY / NOESY / TOCSY correlation arrows and curves, bond numbering, atom
+  numbering, ring letters (A, B, C) and highlight colours. They are annotations, not atoms or bonds.
+- A Markush scaffold with R groups: find the R-group definition (a small table or a line "1 R1 = H, R2 = OH")
+  on the page, and write one row per defined compound with the R groups substituted (`compound_label` = that
+  compound's number). If the R-group table cannot be found, write the scaffold row with `smiles` empty and
+  `notes` = `rgroup_unresolved`.
+- Sugars: write the full glycoside (ring, substituents, anomeric stereo if drawn). `Glc`, `Rha`, `Ara`,
+  `Xyl`, `Gal` abbreviations in a drawing stand for the hexose or pentose as drawn elsewhere on the page or in
+  the registry name (`-β-D-glucopyranoside`); expand them, and note `sugar_expanded_from_abbreviation`.
+- Copy what is drawn. Do not "correct" a structure to the compound you expect; if the drawing and the name
+  or the formula disagree, write the drawing and note the disagreement (`formula_mismatch: drawn C30H48O3,
+  paper C30H46O3`).
+- Never guess stereo that is not drawn. Undrawn stereocentres stay unspecified.
+- Write the SMILES in one line, no spaces.
+
+## When done
+
+Reply with the files written, the number of compounds per paper, and the drawings you could not read. Do
+not read other papers' pages or crops.

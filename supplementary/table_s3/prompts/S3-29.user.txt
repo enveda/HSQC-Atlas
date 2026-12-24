@@ -1,0 +1,25 @@
+        txt = (AG / f"{tid}.md").read_text()
+        new = tid.replace(f"_{a.from_rc}_", f"_{a.tag}_", 1)
+        assert new != tid, f"task id {tid} does not carry _{a.from_rc}_"
+        out = RC_OUT / f"{new}.tsv"
+        want = set(g.label_norm)
+        lines, kept, sec = [], 0, ""
+        for ln in txt.splitlines():
+            if ln.startswith("Target labels"):
+                sec = "target"
+            elif ln.startswith("Already linked"):
+                sec = "linked"
+            m = re.match(r"^- `(.*)` \| ", ln)
+            if sec == "target" and m:      # a target line: keep only the held low labels of this task
+                if norm(m.group(1)) not in want:
+                    continue
+                kept += 1
+            lines.append(ln)
+        assert kept == len(want), f"{tid}: {kept} target lines kept, {len(want)} held labels"
+        body = "\n".join(lines) + "\n"
+        body = body.replace(f"# Task {tid}", f"# Task {new}", 1)
+        body = re.sub(r"^Role: structure_recovery \(mode random_check\)$",
+                      f"Role: structure_recovery (mode opus_rc: Opus confirmation read of a random-check find, task {tid})", body, count=1, flags=re.M)
+        body = re.sub(r"^Model: .*$", f"Model: {a.model}", body, count=1, flags=re.M)
+        body = body.replace(str(RC_SRC / f"{tid}.tsv"), str(out))
+        body = re.sub(r"\(one row per target label, \d+ rows\)", f"(one row per target label, {kept} rows)", body)

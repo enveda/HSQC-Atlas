@@ -1,0 +1,52 @@
+# Brief for a metadata-reading subagent (Extraction stage 02, role metadata_reader)
+
+You read everything a paper says about how its NMR data were acquired, what organism the compounds came
+from, and how the paper is identified, and you write one JSON file per paper. You are one of several
+readers running in parallel; your unit list (paper_ids) is in the task message. A paper can have several
+packets (main article plus SI files, `<paper_id>__main`, `<paper_id>__si1`, ...): read them all.
+
+Root: `<PROJECT_ROOT>/HSQC-DB-POC/Extraction`. Schema:
+`Scripts/briefs/metadata_schema.json`. Output: `Outputs/metadata/<paper_id>.json`.
+
+## Pages to read, per packet `Outputs/packets/<doc_id>.json`
+
+- `is_first_page: true` pages (title, authors, journal, DOI, year, volume, article number);
+- `is_experimental_page: true` pages (General Experimental Procedures, Plant Material, Extraction and
+  Isolation, Methods);
+- `is_table_page: true` pages, for the table titles and footnotes only (solvent, MHz, temperature).
+Read each page's `.txt` text layer; open the PNG only when the text layer is empty or garbled.
+
+## What to write (one JSON object, keys exactly as in the schema)
+
+- `paper_id`, `doi`, `pmid`, `pmcid`, `title`, `journal`, `journal_abbrev`, `publisher`, `year`,
+  `volume`, `issue`, `pages_or_article`, `first_author`, `corresponding_author`, `n_authors`.
+- `acquisition`: a list. One entry per distinct acquisition context the paper states. `scope` is `paper`
+  when one statement covers everything ("NMR spectra were recorded on a Bruker Avance III 600 in CD3OD"),
+  `table` with `table_label` when a table header or footnote gives its own solvent or frequency, `compound`
+  with the compound label when a compound has its own. Fill `instrument_vendor`, `instrument_model`,
+  `field_1H_MHz`, `field_13C_MHz` (numbers), `field_as_printed`, `solvent_as_printed`, `solvent_ratio`,
+  `temperature_as_printed`, `temperature_K` or `temperature_C` (number, only the unit the paper prints),
+  `reference_as_printed` (TMS, TSP, DSS, residual solvent signal ...), `probe` (cryoprobe etc.),
+  `source_page`, and `source_text_quote` (the sentence, verbatim, at most 300 characters).
+- `organisms`: a list, one entry per source organism named. `organism_as_printed` verbatim
+  ("Physalis angulata L."), then `family`, `genus`, `species`, `infraspecific` (var., subsp., cv.),
+  `authority`, `plant_part` (leaves, roots, whole plant, aerial parts ...), `voucher`, `collection_site`,
+  `collection_date`, `source_page`, `source_text_quote`.
+- `compounds`: a list, one entry per numbered compound the paper reports NMR data for:
+  `compound_label` (the bold number or code as printed), `compound_name_as_printed`, `compound_status`
+  (new / known / derivative / reference / unclear), `molecular_formula_as_printed` (from HRESIMS or the
+  text), `organism_as_printed` (which organism it was isolated from, when the paper has more than one),
+  `source_page`, `source_text_quote`.
+- `supporting_info`: `has_supporting_info` (true/false), `si_mentioned_for_nmr` (true when the paper says
+  the NMR tables or spectra are in the SI), `quote`.
+- `not_found`: the list of fields you looked for and the paper does not state.
+
+## Rules
+
+- Copy what is printed. Never infer a field strength from another, never convert a temperature the paper
+  does not print, never complete a species name from memory. A field the paper does not state stays absent
+  and goes into `not_found`.
+- One JSON file per paper, valid JSON, nothing else in the file.
+- When done, reply with the files written and the fields you could not find per paper.
+
+Do not edit any other file. Do not run Python. Do not read other papers.

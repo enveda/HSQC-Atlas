@@ -1,0 +1,12 @@
+def task_text(bid, model_id, fid, plan, out):
+    t = plan["tiles"]
+    L = [f"# Task {bid}", "", f"Model: {model_id}",
+         "Brief: already loaded as your system prompt. Follow it exactly. Do not read it from disk.", "",
+         f"Figure: {fid}", f"Tiles: {len(t)}", ""]
+    if len(t) > 1:
+        L += [f"Overview (layout only, never report positions from it): {plan['overview']}", ""]
+    L += ["Tile images (content size is in ruler pixels; the image file is wider by the white margin):"]
+    for x in t:
+        L.append(f"- {x['tile_id']}: {x['path']}  (content {x['content_w']} x {x['content_h']} ruler px)")
+    L += ["", f"Write: {out}", "", "Expected output files:", f"- {out}", ""]
+    return "\n".join(L)

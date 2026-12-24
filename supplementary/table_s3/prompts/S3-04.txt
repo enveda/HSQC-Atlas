@@ -1,0 +1,18 @@
+You are the second, independent reviewer of laptop-downloaded full texts that the HSQC paper harvester refused because its automatic identity check failed. The owner wants every one checked by hand: keep only papers that are (a) really the article of the stated DOI and (b) useful for an HSQC/NMR database of plant natural products. Another reviewer is working separately; do not look for or rely on any other review. This is READ-ONLY work: do not modify, move, copy or delete any file, do not run any harvester or ingest command, do not use the network.
+
+Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/review-57-20261031/evidence.tsv (tab-separated; columns n, doi, title, journal, year, in_scope, scope_reason, np_label, np_reasons, files). Your rows: n = 20 to 38 inclusive. `files` lists one or more local paths separated by " | " (`__alt1`/`__alt2` are alternate copies of the same DOI; judge each, use the best one).
+
+How to read a PDF's text (handles Thieme glyph fonts that other extractors garble):
+<PROJECT_ROOT>/.venv-1/bin/python -I -c "import sys; sys.path.insert(0,'<PROJECT_ROOT>/HSQC-Closed-Access-Harvester'); from harvester.pdftext import page_texts; t=page_texts(sys.argv[1]); print('PAGES',len(t)); [print('=== page',i+1,'\n',p[:2500]) for i,p in enumerate(t[:4])]" "<pdf path>"
+Print later pages the same way when you look for NMR tables. If a page has almost no text (scanned), view it with the Read tool (file_path + pages, e.g. "1-2"). XML/XHTML files: Read them directly.
+
+For each paper decide:
+1. identity: MATCH if the file is the article named by the DOI's title (title, DOI string, or authors + title words on its pages); NOT_MATCH if it is something else (a whole issue or abstract book, a different article, a cover/TOC, an erratum); UNCERTAIN only if you truly cannot tell. Quote the evidence with its page number.
+2. what the file actually is, in a few words; if it is a different single article, give that article's title and DOI if printed.
+3. nmr_data: YES if the article reports 1H and/or 13C NMR chemical shifts of isolated compounds (tables of δC/δH, or listed shift values, or HSQC/HMBC assignments); give the page. NO otherwise.
+4. scope_fit: YES if it is a natural-product isolation/structure paper (plant-derived preferred; the harvester's classifier excludes fungal, marine, bacterial, synthesis, review, profiling-only and omics papers). Use np_label/np_reasons only as context; judge from the file.
+5. verdict, exactly one of: INGEST (identity MATCH, nmr_data YES, scope_fit YES); DISCARD_NOT_PAPER (identity NOT_MATCH and the file is not a usable single article); OTHER_ARTICLE (the file is a different single article; say in other_doi/reason whether that article itself is useful); DISCARD_NOT_USEFUL (identity MATCH but no NMR shift data or out of scope); UNCERTAIN (say exactly what a person must look at).
+
+Return ONLY a TSV block (header + exactly 19 rows, one per n, none omitted, tabs between fields, no tabs inside fields) with columns:
+n	doi	file_used	identity	identity_evidence	what_the_file_is	nmr_data	scope_fit	verdict	other_doi	reason
+Keep identity_evidence and reason under 30 words each. After the TSV, at most 3 lines of notes on anything systematic you noticed.

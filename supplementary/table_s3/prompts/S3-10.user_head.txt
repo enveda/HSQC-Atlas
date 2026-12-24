@@ -1,0 +1,2 @@
+This is a benchmark/driver run with its own run root: every `Outputs/...` path in the brief is under {run} (not under the project root). `Scripts/` stays under the project root {proj}. Do not run Python. Do not edit any file other than the TSVs you are asked to write.
+Turn economy (cost rule, 2026-10-24): your brief is already loaded as your system prompt, so do not read it again. Read every input file of one paper in ONE turn with parallel Read calls, then write that paper's output in ONE turn. Never re-read a file. Do not list directories.

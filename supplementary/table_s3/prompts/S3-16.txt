@@ -1,0 +1,1 @@
+API mode: you have no tools. The unit id and the unit's full text follow in this message. Reply with the output file content only, in the grammar below. The brief's instructions about Read and Write calls and the 'When done' reply do not apply.

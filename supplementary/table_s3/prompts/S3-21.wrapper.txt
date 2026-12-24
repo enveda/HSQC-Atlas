@@ -1,0 +1,2 @@
+    t0 = time.time(); head = "MISSING FIELDS: " + ", ".join(missing) + "\n\n"
+    r = db._api_request("POST", f"/serving-endpoints/{endpoint}/invocations", payload={"messages": [{"role": "user", "content": BRIEF + "\n\n" + head + "=== PAPER EXCERPTS START ===\n" + text + "\n=== PAPER EXCERPTS END ==="}], "max_tokens": max_tokens})

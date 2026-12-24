@@ -1,0 +1,1 @@
+    prompt = BRIEF + "\n\n=== PAPER TEXT START ===\n" + text + "\n=== PAPER TEXT END ===\n\n=== EXTRACTOR RECORD ===\n" + json.dumps(pl, indent=1)

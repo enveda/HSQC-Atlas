@@ -1,0 +1,6 @@
+        payload={
+            "messages": [
+                {"role": "user", "content": BRIEF + "\n\n=== PAPER TEXT START ===\n" + text + "\n=== PAPER TEXT END ==="}
+            ],
+            "max_tokens": max_tokens,
+        },

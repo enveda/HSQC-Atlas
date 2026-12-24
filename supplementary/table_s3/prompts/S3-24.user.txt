@@ -1,0 +1,35 @@
+            msg = [f"# Task {bid}", "", f"Role: {role}" + (f" (MODE: {mode})" if mode else ""), f"Model: {cfg['model']}"]
+            if SYS_IS_BRIEF:
+                msg.append(f"Brief: {ROOT / cfg['brief']} is already loaded as your system prompt; follow it exactly and do not read it from disk.")
+            else:
+                msg.append(f"Brief (read it first, follow it exactly): {ROOT / cfg['brief']}")
+            # Mega run 2026-10-24 (per-journal learning): EXTRACTION_JOURNAL_NOTE names a journal note file written after
+            # the first shard of that journal was reviewed; the agent reads it after the brief. Unset or absent = no line.
+            jn = os.environ.get("EXTRACTION_JOURNAL_NOTE", "").strip()
+            if jn and Path(jn).is_file():
+                msg.append(f"Journal note (read it after the brief; it records this journal's table and metadata layout): {jn}")
+            msg += [f"Root: {ROOT}", f"Output root: {OUT_ROOT}",
+                   f"Paths: every `Outputs/...` path in the brief is under the Output root, never under Root: packets "
+                   f"{OUT_ROOT}/Outputs/packets/, page text and renders {OUT_ROOT}/Outputs/cache/pages/, crops "
+                   f"{OUT_ROOT}/Outputs/crops/<doc_id>/, and the output files listed below. `Scripts/` is under Root.",
+                   f"Work units: {w} {unit_name}", "",
+                   "Units to process, in order:"] + [f"- {u}" if "#" not in u else f"- {u.split('#')[0]} (part {u.split('#')[1]} of this document: only the "
+                                                     f"{'crops' if role == 'structure_reader' else 'pages'} listed below)" for u in units]
+            if role == "table_reader" and any(u in PAGES_TO_READ for u in units):
+                msg += ["", "Pages to read (this unit covers exactly these pages of the document; read and write these pages only, "
+                        "as `Outputs/cache/pages/<packet>_p<N>.png` + `.txt` (<packet> = the full `<doc>__main` / `<doc>__si<k>` name); other agents hold the other pages):"]
+                msg += [f"- {d}: " + ", ".join(f"p{p}" for p in pg) for u in units if u in PAGES_TO_READ for d, pg in PAGES_TO_READ[u]]
+            if role == "metadata_reader":
+                msg += ["", "Pages to read (exactly these, as `Outputs/cache/pages/<packet>_p<N>.txt`, where <packet> is the full name on each line below including its `__main` or `__si<k>` suffix; open the PNG only when the text layer is empty or garbled):"]
+                msg += [f"- {d}: " + (", ".join(f"p{p}" for p in pg) if pg else "(no pages flagged: write the JSON from the packet meta fields only)")
+                        for u in units for d, pg in PAGES_TO_READ.get(u, [])]
+            if role == "structure_reader" and any(u in CROPS_TO_READ for u in units):
+                msg += ["", "Crops to read (this unit covers exactly these crops of the document, as `Outputs/crops/<doc_id>/<crop>`; read and "
+                        "write these crops only, other agents hold the other crops. Write this part's rows to the part file listed under "
+                        "Expected output files (`<doc_id>__part<k>.tsv`), with the `doc_id` column = the document id without the suffix; "
+                        "never write `<doc_id>.tsv` for a part):"]
+                msg += [f"- {d}: " + ", ".join(cl) for u in units if u in CROPS_TO_READ for d, cl in CROPS_TO_READ[u]]
+            msg += ["", "Expected output files:"] + [f"- {p}" for p in exp] + \
+                   ["", "Turn economy (cost rule, 2026-10-24): read every input file of a unit in ONE turn with parallel Read calls, "
+                        "then write every output file of that unit in ONE turn with parallel Write calls. Never re-read a file. Do not list directories.",
+                    "Do not edit any other file. Do not run Python. Do not read other units. Reply with the files written and what you could not read."]

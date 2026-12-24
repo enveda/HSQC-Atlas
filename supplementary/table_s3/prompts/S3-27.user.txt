@@ -1,0 +1,16 @@
+            msg = [f"# Task {bid}", "", "Role: structure_recovery (mode opus_reread)", f"Model: {a.model}",
+                   f"Brief: {E}/Scripts/briefs/structure_recovery_brief.md is already loaded as your system prompt; follow it exactly and do not read it from disk.",
+                   f"Root: {E}", f"Output directory: {OUT}", f"Work units: {w} crops in {len(units)} papers", ""]
+            exp = []
+            for j, p in enumerate(units, 1):
+                b = src[p].replace(str(RUN / "Outputs/vision_recovery") + "/", str(OUT) + "/")
+                b = re.sub(r"^## Paper \d+ of \d+:", f"## Paper {j} of {len(units)}:", b, count=1)
+                msg += [b]
+                exp += [str(OUT / f"{d}.tsv") for d in dict.fromkeys(prim_c[prim_c.paper_id == p].doc_id)]
+                plan_c += [dict(r, mode="opus_reread", batch_id=bid) for r in prim_c[prim_c.paper_id == p].to_dict("records")]
+                plan_p += [dict(r, mode="opus_reread", batch_id=bid) for r in prim_p[prim_p.paper_id == p].drop_duplicates("paper_id").to_dict("records")]
+            assert not any("Outputs/vision_recovery/" in m for m in msg), "an output path was not redirected"
+            msg += ["Expected output files:"] + [f"- {x}" for x in exp] + [
+                "", "Turn economy: read every crop and every page range of a paper in ONE turn with parallel Read calls, then write "
+                    "that paper's files in ONE turn with parallel Write calls. Never re-read a file. Do not list directories.",
+                "Do not edit any other file. Do not run Python. Reply with the files written and what you could not read."]

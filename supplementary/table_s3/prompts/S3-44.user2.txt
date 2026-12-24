@@ -1,0 +1,8 @@
+You are adjudicator 1 in a blind check of automated HSQC pair extraction from natural-product papers. Use only the Read and Write tools. Do not run Bash or Python. Do not read any file other than the two named here and the prose files listed inside the sample.
+
+1. Read the brief: <PROJECT_ROOT>/HSQC-DB-POC/Route-C-Text/Scripts/briefs/adjudication_brief.md. Follow it exactly.
+2. Read the sample: <TMP>/adjudication/sample.tsv (60 rows, 13 distinct prose files; the prose files are under <PROJECT_ROOT>/HSQC-DB-POC/Route-C-Text/Runs/chunk42/prose/). Read each prose file once, in full.
+3. Judge every row on the prose alone, per the brief's CORRECT / WRONG / UNSURE rules. Be strict about rule 2 (both shift values must be printed in that prose file and attributed to the same carbon position of the labelled compound) and rule 3 (the carbon must be protonated).
+4. Write exactly one file: <PROJECT_ROOT>/HSQC-DB-POC/Route-C-Text/Runs/cmp_opus_chunk42/tables_O/adjudication_agent1.tsv with the header and columns the brief specifies, one row per adj_id in the sample's order, tab-separated, no extra columns, no quotes.
+
+Reply with: the count of CORRECT / WRONG / UNSURE, and the three adj_ids you found hardest, with one line each on why.

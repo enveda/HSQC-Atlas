@@ -1,0 +1,1 @@
+            r2 = R2.call(db, MODEL["endpoint"], text + "\n\nOUTPUT RULE FOR THIS CALL: return paper_level only; set \"compounds\": [].", max_tokens)

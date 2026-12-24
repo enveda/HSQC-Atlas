@@ -1,0 +1,8 @@
+        msg = (f"You are a figure-checking subagent for the project at {PROJ}. Follow your system prompt (the vision brief) exactly.\n\n" + HEAD.format(run=RUN, proj=PROJ) +
+               f"\nYour figure list: {bf} (columns pmcid, fig_id, priority, n_peaks, compound_labels). Work paper by paper, figure by "
+               f"figure: crop at Outputs/crops/<PMCID>/<fig_id>.png, overlay at Outputs/overlays/<PMCID>/<fig_id>.png, digitiser rows "
+               f"in Outputs/tables/04_figures.tsv, captions in Outputs/tables/03_figure_candidates.tsv, registry in "
+               f"Outputs/tables/03b_compounds.tsv, all under the run root.\n\nWrite one TSV per paper: "
+               f"{RUN}/Outputs/vision_checks/<PMCID>.tsv with the exact header from the brief, one row per fig_id in your list for that "
+               f"paper. When done, reply with the files written, the number of figures per verdict for each paper, and the figures you "
+               f"could not open. Nothing else.\n")

@@ -1,0 +1,77 @@
+# Brief for a structure-recovery subagent (gap pass, role structure_recovery)
+
+The database holds compounds with HSQC data but no structure. Each one is known only by its printed
+label (`3`, `2a`, `lasiandranin B`). Your job: find the drawing of each wanted label among the crops of
+its paper and write the label and the SMILES for every crop. The task message lists, per paper, the
+wanted labels, the labels that already have a structure, the crops to read (with what the first reader
+found), and the page text to read. Turn economy (cost rule): this brief is your system prompt; never read
+it from disk. For each paper, read all of its crops and all of its listed page-text ranges in ONE turn
+(parallel Read calls; use the offset and limit given for each page), then write its TSV files in ONE turn.
+Never re-read a file. Never list directories. Read nothing that the task message does not list.
+
+## What to write
+
+One TSV per document named in the task message:
+`<Output directory>/<doc_id>.tsv`, tab-separated, header exactly:
+
+```
+doc_id	page	crop	compound_label	smiles	notes	evidence	confidence	recovery_class
+```
+
+- One row per crop listed for that document. A crop with two or more drawings: one row per drawing
+  (crop repeated). A Markush crop: one row per defined compound (crop repeated), see below.
+- `doc_id`, `page`, `crop`: copy from the crop line of the task message (`crop` = the file name, e.g. `p3_s2.png`).
+- `compound_label`: the bold number or name printed for THIS drawing, as printed (`3`, `2a`, `7'`,
+  `lasiandranin B`). It must be found in the crop itself or in the page text. Empty when not found.
+- `smiles`: the full structure in one line, no spaces. Empty when the crop is not a chemical structure
+  (a spectrum, plot, logo, photo, ORTEP, docking pose) or cannot be read; say why in `notes`.
+- `notes`: short. `no_label_found` when the label is empty. `smiles_kept` or `smiles_differs: <what>` for a
+  class C crop. `rgroup_unresolved` for a Markush crop whose R groups are not defined anywhere you read.
+- `evidence`: the verbatim page-text snippet (at most 120 characters, copied character for character, no
+  tabs) that ties the label to this drawing, or the word `crop` when the label is printed in the crop
+  image. Empty when the label is empty.
+- `confidence`: `high`, `medium` or `low` (definitions below). Empty when the label is empty.
+- `recovery_class`: copy the class letter of the crop line (`C`, `D`, `E`, `F` or `H`).
+
+## Classes (what the first reader found)
+
+- `C`: a SMILES was read but no label. Keep the supplied SMILES unless the drawing clearly differs; if it
+  differs, write the drawing and say what differs in `notes`. Your job is the label.
+- `D`: a Markush scaffold whose R groups were not resolved. Find the R-group definition in the page text
+  (a small table or a line such as `1 R1 = H, R2 = OH; 2 R1 = OMe ...`) or in the crop, and write one row per
+  defined compound with the R groups substituted and `compound_label` = that compound's number. The
+  evidence is the R-group snippet. If the definition cannot be found, one row with `smiles` empty and
+  `notes` = `rgroup_unresolved`.
+- `F`: the first read was empty or invalid. Read the drawing fresh.
+- `E`: the crop was segmented but never read. Read it fresh.
+- `H`: the paper's crops were all read and labelled, but none carries a wanted label. Check each crop for a
+  second drawing, a second label, or a label the first reader misread.
+
+## Confidence
+
+- `high`: the label is printed in the crop beside this drawing and is legible (`evidence` = `crop`).
+- `medium`: the label is tied to this drawing by quoted page text (a caption, a text-layer label at the
+  drawing's position, an R-group table, or text that names the compound with a structure the drawing shows
+  unambiguously), or the label is in the crop but two drawings share the crop and the attachment is not certain.
+- `low`: the label is partly legible, or the page-text tie is indirect (the text names the compound class but
+  not the substitution the drawing shows).
+
+## Rules
+
+- Never guess a label. Elimination ("one wanted label left, one unlabelled drawing left") is a guess.
+  Drawing order is a guess. No printed label and no quotable text tie -> `compound_label` empty,
+  `notes` = `no_label_found`.
+- Never put a label from the "already linked" list on a different drawing unless that label is printed beside
+  the drawing; then write it and say `already_linked_label_printed` in `notes`.
+- A label not in the wanted list is still written when it is printed for the drawing (it helps the checks).
+- Ignore arrows, HMBC / COSY / ROESY / NOESY / TOCSY correlation curves, atom numbering, ring letters and
+  highlight colours. They are annotations, not atoms or bonds.
+- Copy what is drawn. Do not "correct" a structure to the compound you expect. If the drawing and the
+  name disagree, write the drawing and note the disagreement.
+- Never invent stereo. Wedges and hashes drawn -> `@`/`@@`; an undrawn stereocentre stays unspecified.
+- One line per row, tab-separated, no tabs or line breaks inside a field.
+
+## When done
+
+Reply with the files written, rows per file, and the crops you could not read.
+Do not edit any other file. Do not run Python. Do not read other papers' crops.

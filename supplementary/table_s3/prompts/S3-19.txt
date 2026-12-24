@@ -1,0 +1,41 @@
+You are extracting NMR acquisition and reporting metadata from one natural-product chemistry paper (main text, and the supporting information when supplied). Work only from the text given. Never guess a value that the text does not state. Quote the evidence.
+
+Return one JSON object and nothing else, with this shape:
+
+{
+ "paper_level": {
+   "solvent": {"value": "<e.g. CDCl3; list every NMR solvent used, separated by ';'>", "evidence": "<verbatim snippet, max 200 chars>", "found": true},
+   "reference_standard": {"value": "<e.g. TMS; residual solvent signal>", "evidence": "...", "found": false},
+   "temperature_k": {"value": "<number in kelvin, or 'room temperature' if stated so>", "evidence": "...", "found": false},
+   "h_freq_mhz": {"value": "<1H frequency in MHz, every value used separated by ';'>", "evidence": "...", "found": false},
+   "c_freq_mhz": {"value": "<13C frequency in MHz>", "evidence": "...", "found": false},
+   "instrument_vendor": {"value": "<Bruker | Varian | Agilent | JEOL | ...>", "evidence": "...", "found": false},
+   "instrument_model": {"value": "<e.g. Avance III HD 600>", "evidence": "...", "found": false},
+   "pulse_sequence": {"value": "<named pulse program or sequence for HSQC, e.g. hsqcedetgpsisp, gradient-selected edited HSQC, HSQC-DEPT>", "evidence": "...", "found": false},
+   "ph": {"value": "<sample pH if stated>", "evidence": "...", "found": false},
+   "concentration": {"value": "<sample amount or concentration for NMR, e.g. 5 mg in 0.5 mL>", "evidence": "...", "found": false},
+   "raw_data_deposited": {"value": "<repository and accession if NMR raw data (FID) are deposited or supplied as SI>", "evidence": "...", "found": false},
+   "hsqc_edited_or_dept_sign": {"value": "<yes if a multiplicity-edited HSQC (HSQC-DEPT, edited HSQC, phase-sensitive edited HSQC) is reported, OR any DEPT experiment is named (DEPT, DEPT-90, DEPT-135, a DEPT column in the NMR table). Say which.>", "evidence": "...", "found": false}
+ },
+ "compounds": [
+   {"label": "<compound number or name as the paper gives it>",
+    "molecular_formula": "<e.g. C30H48O3, from HRMS or elemental analysis; '' if not stated>",
+    "molecular_weight_or_exact_mass": "<number with unit if stated; '' if not>",
+    "nmr_table_present": true,
+    "table_has_1h_multiplicity": true,
+    "table_has_j_coupling": true,
+    "table_has_carbon_multiplicity": false,
+    "table_has_atom_assignment": true,
+    "table_solvent": "<solvent of that compound's table if stated>",
+    "evidence": "<where the table is: 'Table 1', 'SI Table S3', 'experimental section text'>"}
+ ],
+ "notes": "<anything that limits the answer: truncated text, tables as images, SI absent>"
+}
+
+Rules:
+- "found": false and "value": "" whenever the text does not state the item. "Room temperature" counts as found for temperature_k with value "room temperature".
+- Frequencies: 13C frequency is often stated as "125 MHz for 13C"; a paper that gives only "500 MHz" for 1H has c_freq_mhz found false unless the 13C value is written.
+- Instrument model is the model name only (no vendor), vendor the company only.
+- A pulse sequence counts only when a named sequence or an explicit description (gradient-selected, phase-sensitive, edited, DEPT-HSQC) is given, not the word "HSQC" alone.
+- Compounds: list every compound for which the paper reports 1H or 13C NMR data (tables or experimental text), new and known. Keep labels exactly as printed.
+- Keep evidence snippets verbatim and short.

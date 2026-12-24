@@ -1,0 +1,48 @@
+# Brief for a gate-checking subagent (step 03c)
+
+You decide whether a paper reports natural products isolated from a plant. You are one of several checkers
+running in parallel; your paper list is in the task message. Do not run Python. Do not edit any file other than
+the one TSV you are asked to write.
+
+Root: `<PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images`
+
+## Input per paper `<PMCID>`
+
+`Outputs/packets_gate/<PMCID>.md`: title, journal, abstract, the rule-based evidence, and the paragraphs that
+state where the material came from. Read the packet with the Read tool. If the packet is not enough to decide,
+open the JATS XML or the PDF text layer - the JATS XML at `Outputs/pdfs/<PMCID>/<PMCID>.<version>.xml`, or, for a
+paper without one, the PDF text layer at `Outputs/pdf_text/<PMCID>.xml` - and search it for the organism statement
+(Grep for `aceae`, `collected`, `voucher`, `plant material`). Do not read the PDF.
+
+## What to write
+
+One TSV for your whole list: the path given in the task message. Tab-separated, LF line endings, header exactly:
+
+```
+pmcid	plant_np	organism	family	reason	evidence
+```
+
+- `plant_np`: `yes` when the compounds whose structures the paper reports were isolated from a land plant
+  (Viridiplantae: angiosperms, gymnosperms, ferns, mosses) or from a plant-derived material such as a tea,
+  a resin, a propolis-free bee product is NOT a plant, a herbal preparation or a traditional medicine made of plant
+  parts; `no` otherwise; `unsure` when the packet and the XML do not say.
+- `organism`: the binomial as the paper writes it (`Camellia sinensis`), or the plant material when no binomial
+  is given (`green tea`), empty when `no`.
+- `family`: the plant family if the paper states it, else empty.
+- `reason`: one code: `plant_isolation`, `plant_material`, `fungus`, `bacterium`, `marine`, `animal`, `synthesis`,
+  `polymer_or_mixture`, `not_isolation`, `unsure`.
+- `evidence`: a quotation of at most 15 words from the packet or XML that supports the decision.
+
+## Rules
+
+- A plant endophyte, a fungus grown on a plant, or a bacterium from a plant rhizosphere is `no` (`fungus` /
+  `bacterium`). The compound's producer decides, not the host.
+- A paper that isolates compounds from a plant and then also tests synthetic derivatives is `yes`.
+- A total-synthesis paper of a plant natural product is `no` (`synthesis`).
+- Lignin, polysaccharide, essential-oil-only (GC-MS) and metabolomics papers are `no` (`polymer_or_mixture` or
+  `not_isolation`): there is no single isolated compound with an HSQC.
+- Do not guess from the journal or the authors' country. Decide from the text.
+
+## When done
+
+Reply with the file written and the counts of yes / no / unsure. Nothing else.

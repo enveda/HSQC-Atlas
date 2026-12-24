@@ -1,0 +1,14 @@
+        msg = [f"# Task {bid}", "", "Role: structure_reader", f"Model: {cfg['model']}",
+               f"Brief: {BRIEF} is already loaded as your system prompt; follow it exactly and do not read it from disk.",
+               f"Root: {ROOT}", f"Work units: {len(b)} papers"] + \
+              (["Page images come from each paper's Supporting Information PDF(s) (si<k>_p<N> in the image name); the main article is not available."] if a.si_pages else []) + [""]
+        for pid, comps, pngs in b:
+            msg.append(f"## Paper {pid}  -> write {VS / f'{pid}.tsv'}")
+            msg.append("Compounds to find (label | name as printed | formula as printed):")
+            msg += [f"- {c.label} | {c.name} | {c.formula_text}" for c in comps.itertuples()]
+            msg.append("Page images (absolute paths):")
+            msg += [f"- {p}" for p in pngs]
+            msg.append("")
+        msg += ["Expected output files:"] + [f"- {e}" for e in exp] + \
+               ["", "Turn economy: read all page images of a paper in ONE turn (parallel Read calls), then write its TSV in ONE Write call. Never re-read a file. Do not list directories.",
+                "Do not edit any other file. Do not run Python. Reply with the files written and the labels not found."]

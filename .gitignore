@@ -58,3 +58,6 @@ data/*
 internal/
 CLAUDE.local.md
 *.patch
+
+# Supplementary Table S3 (prompts and their tables) is public
+!supplementary/table_s3/**

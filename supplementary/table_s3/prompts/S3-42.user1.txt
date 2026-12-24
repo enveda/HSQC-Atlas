@@ -1,0 +1,9 @@
+            msg = [f"# Task {bid}", "", f"Role: {role}", f"Model: {cfg['model']}",
+                   f"Brief: {BRIEF} is already loaded as your system prompt; follow it exactly and do not read it from disk.",
+                   f"Root: {ROOT}", f"Work units: {len(b)} prose files", "", "Units to process, in order (unit id -> input file -> output file):"]
+            for u, e in zip(b, exp):
+                msg.append(f"- {u.unit} ({u.n_lines} lines, pages {u.pages}): read {u.file} ; write {e}")
+            msg += ["", "Expected output files:"] + [f"- {e}" for e in exp] + \
+                   ["", "Turn economy: read a unit's input file in ONE Read call (use offset/limit in the same turn only if the tool says the output was truncated), "
+                    "then write its output file in ONE Write call. Never re-read a file. Do not list directories.",
+                    "Do not edit any other file. Do not run Python. Do not read other units. Reply with the files written and the @H/@C/@HSQC counts per unit."]
