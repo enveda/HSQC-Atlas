@@ -1,0 +1,32 @@
+    parts = [f"# Chunk {chunk}: numbers", json.dumps({k: v for k, v in n.items() if k not in ("cost_usd_by_role",)}, indent=1)]
+    if len(IS):
+        parts.append("\n# Primary reader parse issues (kind: count; up to 3 examples each)")
+        for kind, g in IS.groupby("issue"):
+            ex = [f"    line {r.line}: {str(r.detail)[:160]}" for r in g.head(3).itertuples()]
+            parts.append(f"- {kind}: {len(g)}\n" + "\n".join(ex))
+    if len(AR) and len(PRS):
+        tolH, tolC = float(CFG["pairing"]["pair_tolerance_dH_ppm"]), float(CFG["pairing"]["pair_tolerance_dC_ppm"])
+        miss = []
+        for r in AR.itertuples():
+            s_lv = PRS[(PRS.unit == r.unit) & (PRS.hsqc_level == "True")]
+            h_lv = PRH[(PRH.unit == r.unit) & (PRH.hsqc_level == "True")] if len(PRH) else pd.DataFrame()
+            for s in s_lv.itertuples():
+                found = any(h.label == s.label and (h.position_key == s.position_key or not h.position_key or not s.position_key)
+                            and abs(float(h.dH_ppm) - float(s.dH_ppm)) <= tolH and abs(float(h.dC_ppm) - float(s.dC_ppm)) <= tolC
+                            for h in h_lv.itertuples() if h.dH_ppm and h.dC_ppm and s.dH_ppm and s.dC_ppm) if len(h_lv) else False
+                if not found:
+                    miss.append(s)
+        rng.shuffle(miss)
+        parts.append(f"\n# Audit: HSQC-level pairs the Sonnet reader found that the primary reader missed ({len(miss)} of {n['audit_pairs_S']}; up to 12 shown)")
+        for s in miss[:12]:
+            parts.append(f"- {s.unit} | {s.label} | pos {s.position_key} | dH {s.dH_as_printed} | dC {s.dC_as_printed} | {s.pair_source}\n    context: {context(s.unit, s.dH_as_printed)}")
+    lvH = PR[(PR.hsqc_level == "True") & (PR.reader == "text_reader_H")] if len(PR) and "reader" in PR else pd.DataFrame()
+    if len(lvH):
+        samp = lvH.sample(min(12, len(lvH)), random_state=SEED)
+        parts.append(f"\n# Random sample of the primary reader's HSQC-level pairs with prose context (false-positive check; {len(lvH)} pairs in the chunk)")
+        for s in samp.itertuples():
+            parts.append(f"- {s.unit} | {s.label} | pos {s.position_key} | dH {s.dH_as_printed} | dC {s.dC_as_printed} | ctype {s.carbon_type} | {s.pair_source} | strict {s.position_in_context}\n"
+                         f"    context dH: {context(s.unit, s.dH_as_printed, 110)}\n    context dC: {context(s.unit, s.dC_as_printed, 110)}")
+    cur = ADD.read_text() if ADD.exists() else ""
+    parts.append("\n# Current addendum rules (from earlier chunks)\n" + (cur or "(none)"))
+    prompt = "\n".join(parts)

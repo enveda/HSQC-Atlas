@@ -1,0 +1,18 @@
+    def build_cmd(self, batch, model_id):
+        prompt = Path(batch["prompt_path"]).read_text() + ("\n" + self.a.tail + "\n" if self.a.tail else "")
+        max_turns = int(float(batch.get("max_turns") or 0) or self.a.max_turns)   # per-row budget (07 scales oversized batches)
+        cmd = [self.bin, "-p", prompt, "--model", model_id, "--output-format", "json",
+               "--max-turns", str(max_turns), "--allowedTools", self.a.allowed_tools, "--no-session-persistence"]
+        if self.a.restricted:        # removes Bash entirely; an allow-listed Bash(cat:*) pattern needs --no-restricted
+            cmd.append("--restricted")
+        for fl in self.a.extra_flag:  # e.g. --strict-mcp-config, --disable-slash-commands: smaller system prompt per turn
+            cmd.append(fl)
+        for d in self.a.add_dir:
+            cmd += ["--add-dir", d]
+        if self.a.effort:
+            cmd += ["--effort", self.a.effort]
+        spf = (batch.get("system_prompt_file") or self.a.system_prompt_file or "").strip()
+        if spf:   # 2026-10-24 cost cut: the role brief as the system prompt replaces the ~33K-token default (~2.5K with --tools)
+            cmd += ["--system-prompt-file", spf]
+        return cmd
+    ap.add_argument("--effort", default=""); ap.add_argument("--tail", default="Reply with the list of files written.")

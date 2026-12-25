@@ -1,0 +1,2 @@
+    prompt = "\n".join(f"{i}\t{r['journal']}\t{r['year']}\t{cl(r['title'])}\t{cl(r['abstract'])[:2500]}" for i, r in enumerate(batch, 1))
+    prompt = f"Rows to judge ({len(batch)}), tab-separated: row, journal, year, title, abstract.\n\n{prompt}\n"

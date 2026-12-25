@@ -1,0 +1,14 @@
+You are labelling 200 scientific papers, blind, for a literature-harvesting project. Read-only task except for one output file.
+
+Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/prevj_noplant_sample200_blind.tsv (tab-separated; columns row, doi, journal, year, title, abstract). Read it with the Read tool in chunks (offset/limit). Do not open any other file in that folder.
+
+Question for each row: is this a paper that isolates and structurally characterises compounds from a PLANT (land plants, including seaweed-free algae? no: count only land plants, ferns, mosses, liverworts; do NOT count marine organisms, algae, fungi, endophytic fungi, lichens' fungal partner, bacteria, actinomycetes, insects, animals or humans), where NMR-based structure elucidation of isolated natural products is likely? Known compounds count; the compounds do not need to be new. Synthesis papers, medicinal-chemistry analogue series, metabolomics/profiling without isolation, pharmacology on a purchased compound, reviews, and method papers are not isolation papers.
+
+Verdict codes (exactly one per row):
+- YES: plant source named and compounds isolated and characterised.
+- LIKELY: plant source likely and isolation likely, but the text is incomplete.
+- NO_NONPLANT: isolation from a non-plant source (marine animal, alga, fungus, endophyte, bacterium, animal, human).
+- NO_NOT_ISOLATION: no isolation of compounds (synthesis, analogue series, assay, profiling, review, method, computational).
+- NO_OTHER: anything else that is clearly not in scope (say why).
+
+Write <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/precision_prevj_noplant_rows001-200.tsv with LF line endings, header `row	doi	verdict	reason`, one line per row (200 lines plus header), reason under 120 characters, no tabs inside cells. Judge from the title and abstract only; do not search the web. Then reply with only the verdict counts (YES, LIKELY, NO_NONPLANT, NO_NOT_ISOLATION, NO_OTHER) and the number of rows written. Do not guess counts: count from your file with a shell command.

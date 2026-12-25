@@ -1,0 +1,1 @@
+    msg = BRIEF + f"\n\nPAPER_ID: {pid}\nKNOWN FROM METADATA (may be wrong; do not copy it, report only what the text says): {known}\n\n=== TEXT EXCERPTS START ===\n{ex}\n=== TEXT EXCERPTS END ==="

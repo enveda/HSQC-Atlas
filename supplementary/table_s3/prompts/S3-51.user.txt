@@ -1,0 +1,8 @@
+    w = work.loc[(r.compound_key, r.route)]; nm = w["name"] or w["name_other_route"]
+    line = f"- label {r.label}" + (f"; name printed: {nm}" if nm else "") + (f"; formula printed: {w['formula']}" if w["formula"] else "")
+    for pi, block in enumerate([pages[r.paper_id][i:i + PAGES] for i in range(0, len(pages[r.paper_id]), PAGES)]):
+        content = []
+        for png in block:
+            content += [{"type": "text", "text": f"Page file: {os.path.basename(png)}"},
+                        {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.standard_b64encode(png_bytes(png)).decode()}}]
+        content.append({"type": "text", "text": "Compounds to find:\n" + line})

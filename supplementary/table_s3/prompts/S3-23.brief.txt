@@ -1,0 +1,20 @@
+# Journal licence policy lookup (one agent, a batch of journals)
+
+Goal: for each journal in your batch, find from the journal's or publisher's own web pages what licence its research articles are published under, and whether the journal is fully open access. This is used only as a fallback for papers whose own text and metadata state no licence, and every value you report will be labelled "journal-level policy (inferred)". Do not guess. Report what the page says, and the page URL.
+
+For each journal, in order:
+1. WebSearch "<journal name> open access license" and/or "<journal name> author guidelines copyright". Prefer the publisher's site (e.g. mdpi.com, springer.com, wiley.com, elsevier.com, acs.org, rsc.org, tandfonline.com, frontiersin.org, hindawi.com, scielo, a society page), or DOAJ (doaj.org/toc/<ISSN>).
+2. WebFetch the policy / author-guidelines / about page. Read what it says about the licence of published articles and whether all articles are open access.
+3. Decide:
+   - fully_oa: "yes" (all research articles open access), "hybrid" (open access optional), "no" (subscription only), "unknown".
+   - default_license: one of CC BY, CC BY-SA, CC BY-ND, CC BY-NC, CC BY-NC-ND, CC BY-NC-SA, CC0, "author choice (several CC options)", "publisher licence (free to read, non-CC)", "none stated", "unknown".
+   - since_year: the year the policy started if the page says so (e.g. "since 2015 all articles are published under CC BY"), else "".
+   - evidence: one sentence quoted from the page (at most 200 characters).
+   - policy_url: the URL you read.
+   - confidence: "high" (the page states it plainly), "medium" (inferred from a general publisher page rather than the journal's own), "low".
+4. If the journal has changed publisher or model (e.g. moved from subscription to open access), say so in notes with the year, because older papers may fall under the earlier model.
+
+Output: a single tab-separated block, one line per journal, exactly these columns, no header, no extra text before or after it:
+journal<TAB>issn_l<TAB>publisher<TAB>fully_oa<TAB>default_license<TAB>since_year<TAB>confidence<TAB>policy_url<TAB>evidence<TAB>notes
+
+Use the journal and issn_l strings exactly as given in the batch so the rows join back. If a page cannot be fetched, put fully_oa "unknown", default_license "unknown", confidence "low", and the attempted URL. Never invent a URL.

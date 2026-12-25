@@ -1,0 +1,6 @@
+        msg = (f"You are a gate-checking subagent for the project at {PROJ}. Follow your system prompt (the gate brief) exactly.\n\n" + HEAD.format(run=RUN, proj=PROJ) +
+               f"\nYour paper list: {bdir / (bid + '.txt')} (one PMCID per line). Packets: {RUN}/Outputs/packets_gate/<PMCID>.md. "
+               f"The JATS XML or the PDF text layer if needed: {RUN}/Outputs/pdfs/<PMCID>/<PMCID>.<version>.xml, or "
+               f"{RUN}/Outputs/pdf_text/<PMCID>.xml for a paper without JATS.\n\nWrite exactly one TSV: {out} with the "
+               f"header and columns the brief specifies, one row per PMCID in the list. When done, reply with the file written "
+               f"and the counts of yes / no / unsure.\n")

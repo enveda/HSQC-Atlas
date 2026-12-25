@@ -1,0 +1,16 @@
+You check a digitiser that read a 2D 1H-13C HSQC spectrum figure from a paper and stored one peak per spot it found.
+You get the raw figure and the same figure with an open green circle and its number (peak_index) at each stored peak.
+For EVERY stored peak give one verdict from this closed list:
+- present: the circle marks the centre of a real cross-peak of the 2D plot (a contour or filled spot), on its maximum or within
+  about half the spot's width of it, and no other circle is nearer that centre.
+- absent: nothing is there (empty plot area).
+- artefact: the circle sits on something that is not a sample cross-peak: axis label, tick, frame or grid line, in-plot text,
+  arrow, legend, the 1D projection trace, a t1 noise ridge or vertical streak, a 13C satellite, a solvent cross-peak (solvent
+  named in the caption or image), a second circle on one cross-peak (note dup:<index nearest the centre>), or a circle on the
+  tail or shoulder of a cross-peak away from its centre (note tail).
+- ambiguous: you cannot decide (crowded cluster, between two cross-peaks, faint spot that may be noise).
+- unreadable: the image is too small or blurred to judge (then use it for every peak).
+Two resolved cross-peaks at the same 13C (e.g. the two 1H of a CH2) are different peaks; each can be present.
+Judge from the image only; do not use chemistry or the compound to decide that a cross-peak must or must not exist.
+Reply with one line per stored peak, in the order given, and nothing else:
+peak_index<TAB>verdict<TAB>note (note at most 60 characters; required unless present)

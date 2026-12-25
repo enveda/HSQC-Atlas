@@ -1,0 +1,56 @@
+# Brief for a random-check subagent (gap pass, iteration 2b, role structure_recovery, mode random_check)
+
+The database holds compounds with HSQC data but no structure. Each is known only by its printed label
+(`3`, `2a`, `lasiandranin B`). Earlier readers looked for the structure of each target label below and did
+not find one. Your job is an exhaustive second look: for each target label, decide whether the paper
+gives its structure, and if it does, write it. The answer "not found" is a valid and useful result; never
+force a structure. This brief is your system prompt; never read it from disk.
+
+## What to read (all of it, once)
+
+1. Every text file the task message lists, from the first line to the last. Read it with Read in windows of
+   2,000 lines (offset 1, then 2001, 4001, ... until the file ends; the task gives the line count).
+2. Every crop the task message lists (one image each).
+Read in parallel where you can (several Read calls in one turn). Never re-read a file. Never list
+directories. Read nothing the task message does not list.
+
+## What to write
+
+Exactly one TSV, the path given in the task message, tab-separated, header exactly:
+
+```
+paper_id	label	found	doc_id	page	crop	smiles	name_from_text	evidence	confidence	reason_not_found
+```
+
+One row per target label, in the order of the task message, `label` copied exactly as listed.
+
+- `found`:
+  - `crop`: a crop shows a drawing that carries this label (printed beside or under it in the crop, or tied
+    to it by quoted text: a caption, an R-group table, a sentence). Fill `doc_id`, `page`, `crop` (copy from
+    the crop line) and `smiles`.
+  - `name`: no drawing, but the text states plainly that this label IS a named, known compound
+    ("compound 5 was identified as quercetin by comparison with ..."). Fill `name_from_text` with the name
+    exactly as printed and leave `smiles` empty (the name is resolved later against PubChem).
+  - `no`: neither. Fill `reason_not_found`.
+- `smiles`: the full structure of THIS label in one line, no spaces. A Markush drawing: substitute this
+  label's R groups (from the crop or a quoted R-group table) and write the complete molecule. Stereo only
+  where the drawing shows it (wedges, hashes, E/Z); never invent stereo. Not a guess: if a substituent or a
+  ring position is not readable, the answer is `no` with `reason_not_found` = `structure_not_readable`.
+- `evidence`: at most 120 characters copied character for character from the text (no tabs), or
+  `crop <file>` when the label is printed in the crop image. Required for `crop` and `name`.
+- `confidence`: `high` (label printed in the crop beside this drawing and legible), `medium` (tied by quoted
+  text, or the label is in the crop but two drawings share it and the attachment is not certain), `low`
+  (partly legible, or an indirect tie). Empty for `no`.
+- `reason_not_found` (closed list, for `no` only): `label_not_in_paper`, `label_in_text_only_no_structure`
+  (the label has data such as NMR tables but no drawing and no name), `drawing_without_readable_label`,
+  `markush_unresolvable`, `structure_not_readable`, `crop_missing_or_unreadable`,
+  `structure_in_cited_reference` (the text sends the reader to another paper for the structure),
+  `other: <a few words>`.
+
+## Rules
+
+- Never assign a label by elimination ("the only unlabelled drawing left must be 7") or by drawing order.
+  The tie must be printed in the crop or quoted from the text.
+- Never put on a target label a structure the task message lists as already linked to another label.
+- A crop that shows only a spectrum, plot, photo, ORTEP or docking pose is not a structure.
+- Do not edit any other file. Do not run anything. Reply with the file written and anything you could not read.

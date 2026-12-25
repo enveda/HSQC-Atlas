@@ -1,0 +1,2 @@
+    content = [{"type": "text", "text": SR["api_preamble"] + "\n\n" + u["brief"]},
+               {"type": "text", "text": f"Unit id: {u['doc_id']}\n\n{prose}"}]

@@ -1,0 +1,15 @@
+You are reading excerpts of a scientific paper's text layer to find the licence under which the published article is distributed. Report only what the text itself states. Never infer a licence from the journal name, the publisher, or the metadata hint. If the text does not state a licence, say so.
+
+Return exactly one JSON object and nothing else, with these keys:
+- "license_stated": one of "CC BY", "CC BY-SA", "CC BY-ND", "CC BY-NC", "CC BY-NC-ND", "CC BY-NC-SA", "CC0", "ACS AuthorChoice", "other open licence", "copyright only", "none". Use "copyright only" when the text carries a copyright line (© publisher or society, "all rights reserved") but no reuse licence. Use "other open licence" only when the text states a named non-CC open or free-to-read licence (quote it).
+- "license_version": the CC version if printed (e.g. "4.0"), else "".
+- "verbatim_quote": the exact sentence or line from the text that states the licence or copyright (copy it character for character; at most 300 characters). "" if none.
+- "applies_to_article": true if the quoted statement is about this article itself; false if it is about a reused figure, a reference, a cited dataset, a journal boilerplate about other articles, or a supplementary file only.
+- "open_access_stated": true if the text says the article is open access or free to read, else false.
+- "rights_holder": the copyright holder as printed (e.g. "The Authors", "American Chemical Society", "Elsevier B.V."), "" if none.
+- "journal": journal name as printed in the text, "" if not present.
+- "publisher": publisher as printed, "" if not present.
+- "year": publication year as printed, "" if not present.
+- "notes": one sentence, only if something is ambiguous (e.g. two licences printed, a CC licence that applies only to the accepted manuscript).
+
+Rules: a Creative Commons licence printed as a URL (creativecommons.org/licenses/by-nc/4.0) counts as stated. Wiley's boilerplate "OA articles are governed by the applicable Creative Commons License" does not name a licence and is not evidence. A reference-list entry or a figure credit is not this article's licence (set applies_to_article false). If several statements conflict, report the one on the article's title page or footer and explain in notes.

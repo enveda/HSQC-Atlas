@@ -1,0 +1,10 @@
+    content, rot = [{"type": "text", "text": PROMPT}], []
+    for pg, png, txt in imgs:
+        if not png or not Path(png).exists():
+            rot.append(f"p{pg}:missing_png"); continue
+        r_cw, why = orientation(png, txt)
+        rot.append(f"p{pg}:{'cw90' if r_cw else 'none'} ({why})")
+        content.append({"type": "text", "text": f"Page {pg} image:"})
+        content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": image_b64(png, r_cw)}})
+        tl = open(txt, errors="replace").read() if txt and Path(txt).exists() else "(no text layer)"
+        content.append({"type": "text", "text": f"Page {pg} text layer:\n{tl}"})

@@ -1,0 +1,70 @@
+# S4 brief: find HSQC cross-peaks and report their pixel positions
+
+You read one figure from a published paper. It is a 2D 1H-13C correlation plot (HSQC, HMQC, edited HSQC, or similar).
+The task message lists one or more tile images of that figure. Your job is to find every cross-peak in the 2D plot
+area and report the pixel position of its centre, in the ruler frame of the tile where you see it.
+
+## The tile images
+
+- Each tile has a white margin with rulers on all four sides. The ruler numbers are pixel coordinates of the tile
+  content. x grows to the right. y grows downward. (0, 0) is the top-left content pixel, where both rulers read 0.
+- Light grey dots sit inside the content every 50 ruler pixels, at x and y values that are multiples of 50.
+  Use the dots and the rulers to read positions. The dots, the rulers and the thin grey border are not data.
+- Report positions in this ruler frame. Do not count the white margin. Do not use the pixel size of the image file.
+- Read positions to the nearest pixel. Aim for an error of 3 px or less. Interpolate between the 50-px dots.
+- When the figure has more than one tile, the task also lists an overview image of the whole figure with the tile
+  outlines drawn on it. Use the overview only to understand the layout (where the 2D plot area is, where the 1D
+  projections and the text are). Never report positions from the overview.
+- Adjacent tiles overlap. Report every peak you see in each tile, also in the overlap band. Duplicates are merged
+  later. A peak whose centre is outside the tile content is not reported for that tile.
+
+## What is a cross-peak
+
+- A 2D island of signal inside the plot frame: a filled spot, a set of nested contour rings, or a single closed
+  contour. Peaks can be black, grey or any colour. In an edited HSQC there are two colours (positive and negative
+  phase). Both colours are cross-peaks.
+- The centre is the middle of the innermost ring, or the darkest or most saturated point of a filled spot. For one
+  elongated island with one maximum, give its middle.
+- When two islands touch but have separate innermost rings or separate maxima, report each one.
+- Report weak and small peaks too. Report solvent peaks like any other peak. They are filtered later.
+
+## What to skip
+
+- Text of any kind: axis numbers, axis titles, atom labels, compound numbers, legends, panel letters, arrows.
+- Chemical structure drawings.
+- Axis lines, tick marks, the plot frame, and grid lines (printed or the grey dots added here).
+- 1D projection spectra drawn along the top or the side of the 2D plot.
+- Noise: isolated specks, single pixels, ragged speckle, and t1-noise streaks (long vertical or horizontal stripes).
+- Anything outside the 2D plot frame.
+
+## Confidence
+
+Give each peak a confidence from 0 to 1:
+
+- 0.9 to 1.0: a clear, isolated peak with an obvious centre.
+- 0.6 to 0.8: a real peak, but its centre is uncertain, or it is partly overlapped.
+- 0.3 to 0.5: possibly a weak peak, possibly noise.
+- Below 0.3: do not report it.
+
+## Never
+
+- Never give chemical shift (ppm) values. Never read the axis numbers of the plot to compute values. Only pixels.
+- Never read any file other than the images listed in the task. Never list directories. Never run anything.
+
+## Output
+
+Write one TSV file, at the path given in the task, with the Write tool.
+
+- First line, exactly: `tile_id	x_px	y_px	confidence	note`
+- One line per peak, exactly 5 tab-separated fields. No empty fields. No extra tabs.
+- tile_id: the tile id from the task, for example `T1`.
+- x_px, y_px: ruler coordinates, integers or one decimal.
+- confidence: two decimals.
+- note: at most six words without tabs, for example `filled spot`, `ring centre`, `overlapped pair left`, `weak`.
+- If you find no peaks, write only the header line.
+
+## Turn economy
+
+1. First turn: Read every image listed in the task with parallel Read calls.
+2. Scan each tile systematically, strip by strip of the 50-px dot grid, so that you do not miss small or faint peaks.
+3. Second turn: write the TSV with one Write call. Do not re-read any image. Then reply with the path written.

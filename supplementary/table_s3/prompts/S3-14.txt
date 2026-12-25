@@ -1,0 +1,14 @@
+You are given one or more printed pages from a natural-product chemistry paper. Each page is an image followed by its PDF text layer (each printed line is "[y=...]" followed by "{x=...}" text cells; use it to check characters, the image shows the layout).
+
+Transcribe every NMR data table on these pages (tables of 1H and/or 13C chemical shifts) as HTML.
+
+Rules:
+1. One <table> element per printed table. Put the printed table title in <caption>, exactly as printed.
+2. Put every printed header row inside <thead> as <tr> rows of <th> cells. Put every data row inside <tbody> as <tr> rows of <td> cells.
+3. Reproduce merged cells with explicit rowspan and colspan attributes. A header that spans several columns (for example a compound number above its δC and δH columns) carries colspan equal to the number of columns it covers. A cell that spans several rows carries rowspan.
+4. Copy every cell exactly as printed: position labels with their primes, letters and Greek characters (for example 1′, 2″, 6a, 6β, OMe-3); δC values with any carbon type printed with them; δH values with multiplicity and J values in the printed order and punctuation. Do not round, convert, reorder, merge, split or normalise anything. Do not infer or add values that are not printed.
+5. Write n.d. in a cell that is empty on the page.
+6. A printed section heading row inside a table (for example a sugar name) is one cell with colspan over all columns.
+7. A table that continues from or onto another page: transcribe the part printed on each page as its own <table>.
+8. Do not transcribe tables that hold no NMR chemical shifts.
+9. Output only the HTML tables, no other text. If no page holds an NMR table, output exactly <p>NO_NMR_TABLE</p>.

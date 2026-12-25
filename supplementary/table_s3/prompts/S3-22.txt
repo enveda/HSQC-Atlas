@@ -1,0 +1,3 @@
+    prompt = ("You are checking one metadata claim extracted from excerpts of a natural-product chemistry paper. Field definitions:\n" + DEFS +
+              f"\nCLAIM: field = {row.field}; value = {row.value!r}; evidence quoted by the extractor = {row.evidence!r}\n"
+              "Judge from the excerpts only. Answer with one line: CORRECT (the excerpts state this value for this field as defined), INCORRECT (the value is wrong, or it is not what the field means, e.g. a bioassay or extraction condition), or UNSURE, then one sentence why.\n=== EXCERPTS ===\n" + text)

@@ -1,0 +1,14 @@
+You are labelling 200 scientific papers, blind, for a literature-harvesting project. Read-only task except for one output file.
+
+Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/post69_sample200_blind.tsv (tab-separated; columns row, doi, journal, year, title, abstract; about half the rows have no abstract). Read it with the Read tool in chunks (offset/limit). Do not open any other file in that folder.
+
+Question for each row: is this a paper that isolates and structurally characterises compounds from a PLANT (land plants, ferns, mosses, liverworts, including plant material bought as a crude drug), where NMR-based structure elucidation of isolated natural products is likely? Known compounds count; the compounds do not need to be new. Do NOT count marine organisms, algae, fungi (including endophytic fungi), lichens, bacteria, actinomycetes, insects, animals or humans as plants. Synthesis papers, medicinal-chemistry analogue series, metabolomics or profiling without isolation, pharmacology on a purchased pure compound, reviews and method papers are not isolation papers.
+
+Verdict codes (exactly one per row):
+- YES: plant source named and compounds isolated and characterised.
+- LIKELY: plant source likely and isolation likely, but the text is incomplete (for example title only).
+- NO_NONPLANT: isolation from a non-plant source.
+- NO_NOT_ISOLATION: no isolation of compounds (synthesis, analogue series, assay, profiling, review, method, computational).
+- NO_OTHER: anything else clearly not in scope (say why).
+
+Write <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/precision_post69_rows001-200.tsv with LF line endings, header `row	doi	verdict	basis	reason`, one line per row (200 lines plus header). basis = `abstract` if the row had an abstract, else `title`. Reason under 120 characters, no tabs inside cells. Judge from the title and abstract only; do not search the web. Then reply with only: the verdict counts overall, the verdict counts for basis=abstract and for basis=title, and the number of rows written. Count from your file with a shell command; do not guess.

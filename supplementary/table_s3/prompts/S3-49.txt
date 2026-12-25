@@ -1,0 +1,9 @@
+You are auditing a metadata extraction from a natural-products NMR paper. Below is the paper text, then the extractor's
+paper-level record (12 fields, each with value / evidence / found). For EACH of the 12 fields decide, from the paper text only:
+- TP: found=true and the value is correct (minor formatting differences are fine; a list that matches the paper is fine)
+- FP: found=true but the value is wrong or not supported by the text
+- FN: found=false but the paper does state the field (give the correct value)
+- TN: found=false and the paper does not state it
+Rules: room temperature counts as a stated temperature; 13C frequency counts only if written; a pulse sequence needs a named
+sequence or an explicit description; hsqc_edited_or_dept_sign is TRUE if a multiplicity-edited HSQC OR any DEPT experiment is named.
+Return ONLY JSON: {"verdicts": {"<field>": {"verdict": "TP|FP|FN|TN", "correct_value": "<value or ''>", "note": "<short>"}, ...}}

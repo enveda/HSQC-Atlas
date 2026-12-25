@@ -1,0 +1,22 @@
+Blind precision check of 200 literature records. Judge each record only from the text given to you. Do not open any other file in the project, and especially not post68_sample200_key.tsv, candidates.tsv, or any precision_pass* file: they would unblind you. Do not use the network. Do not read files whose names contain key, token or secret, apart from the input file below.
+
+Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/post68_sample200_blind.tsv. It is tab-separated with columns row, doi, journal, year, title, abstract, and has 200 rows. The abstract is empty for about 92 rows; judge those from the title and journal.
+
+Question for each record: is this a paper the owner wants in an HSQC NMR literature collection on plant natural products? The scope is:
+- In scope: primary research articles or preprints reporting compounds isolated or characterised from plants (any plant organ, plant extract, plant cell culture, or plant-derived crude drug), with structures assigned by NMR. Known (previously reported) compounds count; they do not have to be new. Papers whose main topic is a bioassay still count if they isolate and identify plant compounds.
+- Out of scope: marine organisms (sponges, algae from the sea, corals), fungi (including endophytic fungi grown in culture), bacteria, lichens treated as fungal, insects or animals; pure synthesis or semisynthesis papers without isolation from a plant; pharmacology or clinical papers that only use a purchased or previously isolated compound; analytical or food-chemistry papers without isolation and structure assignment (e.g. LC-MS profiling only); reviews, editorials, errata.
+
+Verdict codes, exactly one per row:
+- YES: clearly in scope.
+- LIKELY: probably in scope, but the text is thin (e.g. title only) or a detail is uncertain.
+- NO_NONPLANT: the compounds come from a non-plant source.
+- NO_NOT_ISOLATION: plant-related, but no isolation and structure work (synthesis, pharmacology of a known compound, profiling only, agronomy, etc.).
+- NO_OTHER: out of scope for another reason (review, erratum, not natural products at all, etc.).
+
+Write the output file <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/precision_post68_rows001-200.tsv. It is tab-separated with Unix line endings, has the header `row	doi	verdict	reason`, and has exactly 200 data rows in input order. The reason is at most 12 words; say "title only" when there was no abstract.
+
+Work in batches of about 25 rows so you read every row. When done, verify that the file has 201 lines and that every verdict is one of the five codes. Then reply with only these:
+- the count per verdict;
+- precision as (YES+LIKELY)/200 and strict precision as YES/200;
+- the same two figures for the rows that had an abstract and for the title-only rows separately;
+- the three most common reasons for NO verdicts.

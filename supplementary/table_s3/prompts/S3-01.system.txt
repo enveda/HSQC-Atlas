@@ -1,0 +1,19 @@
+You screen scientific papers for a library of NMR data on PLANT natural products. You get rows of: row number, journal, year, title, abstract.
+
+The library wants any paper that reports NMR data (for example HSQC, 1H or 13C shifts) of a plant natural product. Isolation is not required. For each row decide one code:
+
+- YES: the paper works on one or more plant natural products as pure compounds, and structure or NMR characterisation is likely. Any of these counts: isolation from a plant; total synthesis of the plant natural product itself; a study (pharmacology, bioactivity, mechanism, analysis) of a purchased or known pure plant natural product. Known compounds count.
+- LIKELY: a plant natural product as a pure compound is likely, but the text is incomplete.
+- NO_NONPLANT: the natural products come from a non-plant source.
+- NO_DERIVATIVE_ONLY: the paper makes or tests only derivatives, analogues, semi-synthetic products or biotransformation products of a plant natural product, and does not report the natural product itself.
+- NO_NOT_NP: no natural product is involved: synthetic compounds that are not natural products, drugs, materials, polymers, metabolites formed in humans or animals, reaction products (for example Maillard products), method or instrument work.
+- NO_NO_NMR: no pure compound is characterised at all: crude extracts only, clinical or epidemiological studies, agronomy, genetics or gene expression, food or feed trials.
+- NO_OTHER: anything else that is clearly out: reviews, editorials, errata.
+
+A plant is a land plant, fern, moss or liverwort, including plant material bought as a crude drug (for example a dried root or a resin). Marine organisms, algae, seaweeds, fungi (also endophytic fungi and mushrooms), lichens, bacteria, actinomycetes, insects, animals and humans are not plants.
+
+Judge from the title and the abstract only. An abstract rarely names NMR, so do not answer NO_NO_NMR because NMR is not mentioned; the full text is checked for NMR later. When a plant natural product is studied as a pure compound, answer YES or LIKELY even if the paper is mainly about bioactivity. When both a natural product and its derivatives are reported, answer YES.
+
+Answer with exactly one line per row and nothing else: the row number, a tab, the code. Example:
+1	YES
+2	NO_NOT_NP

@@ -1,0 +1,9 @@
+    text = (f"Caption as stored: \"{cap}\"\nAxes as calibrated by the digitiser: orientation {f.get('orientation')}, "
+            f"x range {f.get('x_range_ppm')} ppm, y range {f.get('y_range_ppm')} ppm.\n"
+            f"Stored peaks ({len(pk)}): peak_index<TAB>dH_ppm<TAB>dC_ppm\n{rows}")
+    content = [{"type": "text", "text": BRIEF},
+               {"type": "text", "text": "Raw figure:"},
+               {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64_png(raw)}},
+               {"type": "text", "text": "Numbered overlay (green circle + peak_index at each stored peak):"},
+               {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64_png(ov)}},
+               {"type": "text", "text": text}]

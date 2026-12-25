@@ -1,0 +1,9 @@
+    lines = []
+    for r in g.itertuples():
+        s = f"- label {r.label}"
+        nm = r.name or r.name_other_route
+        if nm: s += f"; name printed: {nm}"
+        if r.formula: s += f"; formula printed: {r.formula}"
+        lines.append(s)
+    pages = [x for x in pg[p].split(';') if x]
+    txt = "Compounds to find:\n" + "\n".join(lines) + "\nPages to open (use the Read tool on each path):\n" + "\n".join(pages)
