@@ -4,7 +4,7 @@ You decide whether a paper reports natural products isolated from a plant. You a
 running in parallel; your paper list is in the task message. Do not run Python. Do not edit any file other than
 the one TSV you are asked to write.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images`
+Root: `<IMAGE_ROUTE_ROOT>`
 
 ## Input per paper `<PMCID>`
 

@@ -3,7 +3,7 @@
                 msg.append(f"Brief: {ROOT / cfg['brief']} is already loaded as your system prompt; follow it exactly and do not read it from disk.")
             else:
                 msg.append(f"Brief (read it first, follow it exactly): {ROOT / cfg['brief']}")
-            # Mega run 2026-10-24 (per-journal learning): EXTRACTION_JOURNAL_NOTE names a journal note file written after
+            # Production run 2026-10-24 (per-journal learning): EXTRACTION_JOURNAL_NOTE names a journal note file written after
             # the first shard of that journal was reviewed; the agent reads it after the brief. Unset or absent = no line.
             jn = os.environ.get("EXTRACTION_JOURNAL_NOTE", "").strip()
             if jn and Path(jn).is_file():

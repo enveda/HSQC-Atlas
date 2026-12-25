@@ -4,7 +4,7 @@ You check digitised 2D NMR images. You are one of several checkers running in pa
 the task message. Work paper by paper, figure by figure. Do not run Python. Do not edit any file other than the
 one TSV you are asked to write.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images`
+Root: `<IMAGE_ROUTE_ROOT>`
 
 ## Inputs per paper `<PMCID>`
 

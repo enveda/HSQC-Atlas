@@ -4,7 +4,7 @@ You read drawn chemical structures and write SMILES. You are one of several read
 paper list is in the task message. Work paper by paper. Do not run Python. Do not edit any file other than the
 TSVs you are asked to write.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images`
+Root: `<IMAGE_ROUTE_ROOT>`
 
 ## Inputs per paper `<PMCID>`
 

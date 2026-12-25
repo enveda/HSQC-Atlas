@@ -5,7 +5,7 @@ from, and how the paper is identified, and you write one JSON file per paper. Yo
 readers running in parallel; your unit list (paper_ids) is in the task message. A paper can have several
 packets (main article plus SI files, `<paper_id>__main`, `<paper_id>__si1`, ...): read them all.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Extraction`. Schema:
+Root: `<EXTRACTION_ROOT>/Extraction`. Schema:
 `Scripts/briefs/metadata_schema.json`. Output: `Outputs/metadata/<paper_id>.json`.
 
 ## Pages to read

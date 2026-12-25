@@ -1,9 +1,9 @@
 You are reviewing, by reading the files, laptop-downloaded full texts that the HSQC paper harvester refused because its automatic identity check failed. The owner wants every one checked by hand: keep only papers that are (a) really the article of the stated DOI and (b) useful for an HSQC/NMR database of plant natural products. This is READ-ONLY work: do not modify, move, copy or delete any file, do not run any harvester or ingest command, do not use the network.
 
-Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/review-57-20261031/evidence.tsv (tab-separated; columns n, doi, title, journal, year, in_scope, scope_reason, np_label, np_reasons, files). Your rows: n = 20 to 38 inclusive. `files` lists one or more local paths separated by " | " (`__alt1`/`__alt2` are alternate copies of the same DOI; judge each, use the best one).
+Input: <HARVESTER_ROOT>/logs/review-57-20261031/evidence.tsv (tab-separated; columns n, doi, title, journal, year, in_scope, scope_reason, np_label, np_reasons, files). Your rows: n = 20 to 38 inclusive. `files` lists one or more local paths separated by " | " (`__alt1`/`__alt2` are alternate copies of the same DOI; judge each, use the best one).
 
 How to read a PDF's text (handles Thieme glyph fonts that other extractors garble):
-<PROJECT_ROOT>/.venv-1/bin/python -I -c "import sys; sys.path.insert(0,'<PROJECT_ROOT>/HSQC-Closed-Access-Harvester'); from harvester.pdftext import page_texts; t=page_texts(sys.argv[1]); print('PAGES',len(t)); [print('=== page',i+1,'\n',p[:2500]) for i,p in enumerate(t[:4])]" "<pdf path>"
+<PYTHON> -I -c "import sys; sys.path.insert(0,'<HARVESTER_ROOT>'); from harvester.pdftext import page_texts; t=page_texts(sys.argv[1]); print('PAGES',len(t)); [print('=== page',i+1,'\n',p[:2500]) for i,p in enumerate(t[:4])]" "<pdf path>"
 Print later pages the same way when you look for NMR tables. If a page has almost no text (scanned), view it with the Read tool (file_path + pages, e.g. "1-2"). XML/XHTML files: Read them directly.
 
 For each paper decide:

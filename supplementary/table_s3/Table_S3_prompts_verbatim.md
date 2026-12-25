@@ -63,10 +63,10 @@ SHA-256: 49884f88731b3c4312c6f9583106493a8c2e281938187c74994217e764a551c9
 
 ## prompts/S3-02.txt
 
-SHA-256: d071636a5f3199d21cc1889fdf2ee42ddc003fc379ec6f55b09bf8e1554c1254
+SHA-256: 1c863481e54b2ec4655afd79138c9171d31413b420f27a1342ce51372f6589b4
 
 ````text
-You are curating journal additions for a literature harvester that collects plant natural-product (NP) papers carrying NMR / HSQC data (isolation and structure work on compounds from plants, known or new compounds). Project dir: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester (call it H). Python: <PROJECT_ROOT>/.venv-1/bin/python -I (only this interpreter). Do NOT edit anything under H/config or H/harvester or H/Outputs. Write only to H/logs/rescope-20261031/. Never read files whose name contains key, token or secret.
+You are curating journal additions for a literature harvester that collects plant natural-product (NP) papers carrying NMR / HSQC data (isolation and structure work on compounds from plants, known or new compounds). Project dir: <HARVESTER_ROOT> (call it H). Python: <PYTHON> -I (only this interpreter). Do NOT edit anything under H/config or H/harvester or H/Outputs. Write only to H/logs/rescope-20261031/. Never read files whose name contains key, token or secret.
 
 Goal: produce H/logs/rescope-20261031/journal_additions.tsv, one row per journal to ADD to the harvester's journal list, plus a short notes file journal_additions_notes.md (what you included, excluded and why, with counts).
 
@@ -82,7 +82,7 @@ Inclusion rule (state it in the notes and apply it consistently):
 - Exclude: analytical-separation journals (J Chromatogr A/B, J Pharm Biomed Anal, J Sep Sci), polysaccharide / macromolecule journals (Carbohydr Polym, Int J Biol Macromol, Carbohydr Res), clinical, toxicology and pure pharmacology journals (Int Immunopharmacol, Eur J Pharmacol, Food Chem Toxicol), mega-journals where plant NP isolation is a tiny share (PLoS ONE, Heliyon, JBC, Plant Physiology), review-only journals (Natural Product Reports, Phytochemistry Reviews), the pseudo-venue "PubMed", and any journal on a predatory list or not peer reviewed. Marine-only, fungal-only or microbial-only journals are excluded (owner: plant NPs only).
 - Peer-reviewed journals only. Preprint servers are handled elsewhere.
 
-For every included journal, VERIFY with live APIs (be polite: <= 1 request/s to Crossref with mailto=<EMAIL> in the query string and a User-Agent "hsqc-closed-access-harvester/0.1 (mailto:<EMAIL>)"; NCBI E-utilities <= 3 requests/s; do NOT call api.openalex.org — its daily quota is shared and exhausted):
+For every included journal, VERIFY with live APIs (be polite: <= 1 request/s to Crossref with mailto=<EMAIL> in the query string and a User-Agent "<USER_AGENT> (mailto:<EMAIL>)"; NCBI E-utilities <= 3 requests/s; do NOT call api.openalex.org — its daily quota is shared and exhausted):
 - https://api.crossref.org/journals/{ISSN} -> title, publisher, ISSNs; and https://api.crossref.org/journals/{ISSN}/works?rows=0&filter=type:journal-article -> total-results (crossref_articles). A journal with 0 Crossref articles cannot be listed (its DOIs are not in Crossref): put it in the notes, not the TSV.
 - NLM TA: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=nlmcatalog&term={ISSN}[issn]&retmode=json then esummary db=nlmcatalog for the MedlineTA / ISO abbreviation. If the journal is not in the NLM catalog, use its ISO abbreviation and set pubmed_indexed=no.
 - epmc_journal: the Europe PMC JOURNAL: value = the NLM TA (same string) when the journal is in NLM; else empty.
@@ -100,15 +100,15 @@ Constraints and checks:
 
 ## prompts/S3-03.txt
 
-SHA-256: 8b940bc875462c91e3a4baf90e86f768f0f1f691a7bdff07c45c169424677d11
+SHA-256: 130a01555fc1b75c97ce9f7a4a3602c7bf45ca4a83ece9f4ee3f9c83f62de8ac
 
 ````text
 You are reviewing, by reading the files, laptop-downloaded full texts that the HSQC paper harvester refused because its automatic identity check failed. The owner wants every one checked by hand: keep only papers that are (a) really the article of the stated DOI and (b) useful for an HSQC/NMR database of plant natural products. This is READ-ONLY work: do not modify, move, copy or delete any file, do not run any harvester or ingest command, do not use the network.
 
-Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/review-57-20261031/evidence.tsv (tab-separated; columns n, doi, title, journal, year, in_scope, scope_reason, np_label, np_reasons, files). Your rows: n = 20 to 38 inclusive. `files` lists one or more local paths separated by " | " (`__alt1`/`__alt2` are alternate copies of the same DOI; judge each, use the best one).
+Input: <HARVESTER_ROOT>/logs/review-57-20261031/evidence.tsv (tab-separated; columns n, doi, title, journal, year, in_scope, scope_reason, np_label, np_reasons, files). Your rows: n = 20 to 38 inclusive. `files` lists one or more local paths separated by " | " (`__alt1`/`__alt2` are alternate copies of the same DOI; judge each, use the best one).
 
 How to read a PDF's text (handles Thieme glyph fonts that other extractors garble):
-<PROJECT_ROOT>/.venv-1/bin/python -I -c "import sys; sys.path.insert(0,'<PROJECT_ROOT>/HSQC-Closed-Access-Harvester'); from harvester.pdftext import page_texts; t=page_texts(sys.argv[1]); print('PAGES',len(t)); [print('=== page',i+1,'\n',p[:2500]) for i,p in enumerate(t[:4])]" "<pdf path>"
+<PYTHON> -I -c "import sys; sys.path.insert(0,'<HARVESTER_ROOT>'); from harvester.pdftext import page_texts; t=page_texts(sys.argv[1]); print('PAGES',len(t)); [print('=== page',i+1,'\n',p[:2500]) for i,p in enumerate(t[:4])]" "<pdf path>"
 Print later pages the same way when you look for NMR tables. If a page has almost no text (scanned), view it with the Read tool (file_path + pages, e.g. "1-2"). XML/XHTML files: Read them directly.
 
 For each paper decide:
@@ -125,15 +125,15 @@ Keep identity_evidence and reason under 30 words each. After the TSV, at most 3 
 
 ## prompts/S3-04.txt
 
-SHA-256: 6bd9a05690c326422a17189eb5c8dd5238f99c326a9744170e143e7a7fb9842e
+SHA-256: a1bdd8e216bf653bd5ab4277b71c0ebbacf7e5d0037903eaaf41447f42087d15
 
 ````text
 You are the second, independent reviewer of laptop-downloaded full texts that the HSQC paper harvester refused because its automatic identity check failed. The owner wants every one checked by hand: keep only papers that are (a) really the article of the stated DOI and (b) useful for an HSQC/NMR database of plant natural products. Another reviewer is working separately; do not look for or rely on any other review. This is READ-ONLY work: do not modify, move, copy or delete any file, do not run any harvester or ingest command, do not use the network.
 
-Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/review-57-20261031/evidence.tsv (tab-separated; columns n, doi, title, journal, year, in_scope, scope_reason, np_label, np_reasons, files). Your rows: n = 20 to 38 inclusive. `files` lists one or more local paths separated by " | " (`__alt1`/`__alt2` are alternate copies of the same DOI; judge each, use the best one).
+Input: <HARVESTER_ROOT>/logs/review-57-20261031/evidence.tsv (tab-separated; columns n, doi, title, journal, year, in_scope, scope_reason, np_label, np_reasons, files). Your rows: n = 20 to 38 inclusive. `files` lists one or more local paths separated by " | " (`__alt1`/`__alt2` are alternate copies of the same DOI; judge each, use the best one).
 
 How to read a PDF's text (handles Thieme glyph fonts that other extractors garble):
-<PROJECT_ROOT>/.venv-1/bin/python -I -c "import sys; sys.path.insert(0,'<PROJECT_ROOT>/HSQC-Closed-Access-Harvester'); from harvester.pdftext import page_texts; t=page_texts(sys.argv[1]); print('PAGES',len(t)); [print('=== page',i+1,'\n',p[:2500]) for i,p in enumerate(t[:4])]" "<pdf path>"
+<PYTHON> -I -c "import sys; sys.path.insert(0,'<HARVESTER_ROOT>'); from harvester.pdftext import page_texts; t=page_texts(sys.argv[1]); print('PAGES',len(t)); [print('=== page',i+1,'\n',p[:2500]) for i,p in enumerate(t[:4])]" "<pdf path>"
 Print later pages the same way when you look for NMR tables. If a page has almost no text (scanned), view it with the Read tool (file_path + pages, e.g. "1-2"). XML/XHTML files: Read them directly.
 
 For each paper decide:
@@ -150,7 +150,7 @@ Keep identity_evidence and reason under 30 words each. After the TSV, at most 3 
 
 ## prompts/S3-05.system.txt
 
-SHA-256: aeb17d265d477fe84582fb753dced5270704a66efbe8c0ab81921a8d8a3f42ac
+SHA-256: b3d66ffd01b8c9f9350255f05e9508ecc57e57ed6263f2ea5e4976c37a98d2d6
 
 ````text
 # Brief for a table-reading subagent (Extraction stage 02, role table_reader)
@@ -165,7 +165,7 @@ unit, read every input file in ONE turn (parallel Read calls: the packet JSON, t
 PNG and `.txt` files together) and write every output file in ONE turn (parallel Write calls). Never re-read
 a file, never list directories, never open pages that are not `is_table_page: true`.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Extraction` (the task message may name
+Root: `<EXTRACTION_ROOT>/Extraction` (the task message may name
 another output root; file paths below are relative to that output root).
 
 ## For each packet `Outputs/packets/<doc_id>.json`
@@ -229,7 +229,7 @@ Then one line per table row: position|cell|cell|...   with exactly one cell per 
 
 ## prompts/S3-05.user.txt
 
-SHA-256: bd8126c4d883a741fbb4f167c6f9c08359d07fbbf34bf37f72889e3cc4b664c4
+SHA-256: f462d5d0d593d97e82037c79492012af4813584e7babbb4f8ea9681d5d95782c
 
 ````text
             msg = [f"# Task {bid}", "", f"Role: {role}" + (f" (MODE: {mode})" if mode else ""), f"Model: {cfg['model']}"]
@@ -237,7 +237,7 @@ SHA-256: bd8126c4d883a741fbb4f167c6f9c08359d07fbbf34bf37f72889e3cc4b664c4
                 msg.append(f"Brief: {ROOT / cfg['brief']} is already loaded as your system prompt; follow it exactly and do not read it from disk.")
             else:
                 msg.append(f"Brief (read it first, follow it exactly): {ROOT / cfg['brief']}")
-            # Mega run 2026-10-24 (per-journal learning): EXTRACTION_JOURNAL_NOTE names a journal note file written after
+            # Production run 2026-10-24 (per-journal learning): EXTRACTION_JOURNAL_NOTE names a journal note file written after
             # the first shard of that journal was reviewed; the agent reads it after the brief. Unset or absent = no line.
             jn = os.environ.get("EXTRACTION_JOURNAL_NOTE", "").strip()
             if jn and Path(jn).is_file():
@@ -2011,7 +2011,7 @@ SHA-256: f731c0d67aa466d65e375c1ffd11bb08d4d7894ef1959a76543ea6bca26eec9b
 
 ## prompts/S3-10.system.txt
 
-SHA-256: 6b7cf90937e0f9c6c2dc289faf33d2eb8982052658aeeda948d95892f4a4b568
+SHA-256: aea5481a644a4eb77e1ab7021d4bea26eff47cded61822b4f682adcb22581fa6
 
 ````text
 # Brief for a gate-checking subagent (step 03c)
@@ -2020,7 +2020,7 @@ You decide whether a paper reports natural products isolated from a plant. You a
 running in parallel; your paper list is in the task message. Do not run Python. Do not edit any file other than
 the one TSV you are asked to write.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images`
+Root: `<IMAGE_ROUTE_ROOT>`
 
 ## Input per paper `<PMCID>`
 
@@ -2088,21 +2088,21 @@ Turn economy (cost rule, 2026-10-24): your brief is already loaded as your syste
 
 ## prompts/S3-10.user_v01.txt
 
-SHA-256: a91a4750ba9baceda28bf0d44d6e040312e55cd3fd9d08874427a44f47c064d0
+SHA-256: a365f89d56604ab98891df1a9d45387343a59f7cfbe932107cccd5051da2e5c4
 
 ````text
-You are a gate-checking subagent for the project at <PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images. Read the brief first and follow it exactly: <PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images/Scripts/03c_gate_brief.md
+You are a gate-checking subagent for the project at <IMAGE_ROUTE_ROOT>. Read the brief first and follow it exactly: <IMAGE_ROUTE_ROOT>/Scripts/03c_gate_brief.md
 
-This is a benchmark/driver run with its own run root: every `Outputs/...` path in the brief is under <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega (not under the project root). `Scripts/` stays under the project root <PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images. Do not run Python. Do not edit any file other than the TSVs you are asked to write.
+This is a benchmark/driver run with its own run root: every `Outputs/...` path in the brief is under <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega (not under the project root). `Scripts/` stays under the project root <IMAGE_ROUTE_ROOT>. Do not run Python. Do not edit any file other than the TSVs you are asked to write.
 
-Your paper list: <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/packets_gate/batches/batch_00.txt (one PMCID per line). Packets: <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/packets_gate/<PMCID>.md. The JATS XML or the PDF text layer if needed: <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/pdfs/<PMCID>/<PMCID>.<version>.xml, or <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/pdf_text/<PMCID>.xml for a paper without JATS.
+Your paper list: <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/packets_gate/batches/batch_00.txt (one PMCID per line). Packets: <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/packets_gate/<PMCID>.md. The JATS XML or the PDF text layer if needed: <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/pdfs/<PMCID>/<PMCID>.<version>.xml, or <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/pdf_text/<PMCID>.xml for a paper without JATS.
 
-Write exactly one TSV: <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/gate_decisions/batch_00.tsv with the header and columns the brief specifies, one row per PMCID in the list. When done, reply with the file written and the counts of yes / no / unsure.
+Write exactly one TSV: <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/gate_decisions/batch_00.tsv with the header and columns the brief specifies, one row per PMCID in the list. When done, reply with the file written and the counts of yes / no / unsure.
 ````
 
 ## prompts/S3-11.system.txt
 
-SHA-256: e582b80347858e82bc9f417cc4faa501d1e8873a221a1af4adecf9f88611b7cb
+SHA-256: 980908c7d01cc5d47be190a3e3603a658cc11f47c19dc97d7cb9cc8c1ef7afde
 
 ````text
 # Brief for a figure-checking subagent (step 04b)
@@ -2111,7 +2111,7 @@ You check digitised 2D NMR images. You are one of several checkers running in pa
 the task message. Work paper by paper, figure by figure. Do not run Python. Do not edit any file other than the
 one TSV you are asked to write.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images`
+Root: `<IMAGE_ROUTE_ROOT>`
 
 ## Inputs per paper `<PMCID>`
 
@@ -2200,16 +2200,16 @@ SHA-256: 6f07eff454742b431e55028c4c76c68e4592bcd7402d919439f2b5f0f390305b
 
 ## prompts/S3-11.user1_v01.txt
 
-SHA-256: 33694ee4d8ec430e18f2fff5c2db90deaa5c6d8aab141764f8a2a78995d8a3b8
+SHA-256: cacf97953140e36fc1f8a5b1dbf4393715c1d000e5a15b77720cf38e445b62e7
 
 ````text
-You are a figure-checking subagent for the project at <PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images. Read the brief first and follow it exactly: <PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images/Scripts/04b_vision_brief.md
+You are a figure-checking subagent for the project at <IMAGE_ROUTE_ROOT>. Read the brief first and follow it exactly: <IMAGE_ROUTE_ROOT>/Scripts/04b_vision_brief.md
 
-This is a benchmark/driver run with its own run root: every `Outputs/...` path in the brief is under <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega (not under the project root). `Scripts/` stays under the project root <PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images. Do not run Python. Do not edit any file other than the TSVs you are asked to write.
+This is a benchmark/driver run with its own run root: every `Outputs/...` path in the brief is under <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega (not under the project root). `Scripts/` stays under the project root <IMAGE_ROUTE_ROOT>. Do not run Python. Do not edit any file other than the TSVs you are asked to write.
 
-Your figure list: <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/vision_checks/batches/batch_000.tsv (columns pmcid, fig_id, priority, n_peaks, compound_labels). Work paper by paper, figure by figure: crop at Outputs/crops/<PMCID>/<fig_id>.png, overlay at Outputs/overlays/<PMCID>/<fig_id>.png, digitiser rows in Outputs/tables/04_figures.tsv, captions in Outputs/tables/03_figure_candidates.tsv, registry in Outputs/tables/03b_compounds.tsv, all under the run root.
+Your figure list: <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/vision_checks/batches/batch_000.tsv (columns pmcid, fig_id, priority, n_peaks, compound_labels). Work paper by paper, figure by figure: crop at Outputs/crops/<PMCID>/<fig_id>.png, overlay at Outputs/overlays/<PMCID>/<fig_id>.png, digitiser rows in Outputs/tables/04_figures.tsv, captions in Outputs/tables/03_figure_candidates.tsv, registry in Outputs/tables/03b_compounds.tsv, all under the run root.
 
-Write one TSV per paper: <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/vision_checks/<PMCID>.tsv with the exact header from the brief, one row per fig_id in your list for that paper. When done, reply with the files written, the number of figures per verdict for each paper, and the figures you could not open. Nothing else.
+Write one TSV per paper: <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/vision_checks/<PMCID>.tsv with the exact header from the brief, one row per fig_id in your list for that paper. When done, reply with the files written, the number of figures per verdict for each paper, and the figures you could not open. Nothing else.
 ````
 
 ## prompts/S3-11.user2.txt
@@ -2528,7 +2528,7 @@ API mode: you have no tools. The unit id and the unit's full text follow in this
 
 ## prompts/S3-17.txt
 
-SHA-256: 2c7d31bc53bd8101671248a213c68e96d03e8e7f34370b64a2d516771283c78f
+SHA-256: ae790f371c16eb72932525293cdc5e73132a04e992daa5d2e7f23a740835a713
 
 ````text
 # Brief for a metadata-reading subagent (Extraction stage 02, role metadata_reader)
@@ -2538,7 +2538,7 @@ from, and how the paper is identified, and you write one JSON file per paper. Yo
 readers running in parallel; your unit list (paper_ids) is in the task message. A paper can have several
 packets (main article plus SI files, `<paper_id>__main`, `<paper_id>__si1`, ...): read them all.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Extraction`. Schema:
+Root: `<EXTRACTION_ROOT>/Extraction`. Schema:
 `Scripts/briefs/metadata_schema.json`. Output: `Outputs/metadata/<paper_id>.json`.
 
 ## Pages to read
@@ -2592,7 +2592,7 @@ Do not edit any other file. Do not run Python. Do not read other papers.
 
 ## prompts/S3-17_v01.txt
 
-SHA-256: b5f3595767e3188fb20cb7b124d1fe95c4676cb26c5614af672ff75f07a93786
+SHA-256: b2e43b0b0352e3a4d4cbefce7c4cdd7d83fc9c57487eaf09fee348422481c26f
 
 ````text
 # Brief for a metadata-reading subagent (Extraction stage 02, role metadata_reader)
@@ -2602,7 +2602,7 @@ from, and how the paper is identified, and you write one JSON file per paper. Yo
 readers running in parallel; your unit list (paper_ids) is in the task message. A paper can have several
 packets (main article plus SI files, `<paper_id>__main`, `<paper_id>__si1`, ...): read them all.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Extraction`. Schema:
+Root: `<EXTRACTION_ROOT>/Extraction`. Schema:
 `Scripts/briefs/metadata_schema.json`. Output: `Outputs/metadata/<paper_id>.json`.
 
 ## Pages to read, per packet `Outputs/packets/<doc_id>.json`
@@ -2798,11 +2798,11 @@ The evidence string must be copied verbatim; an answer whose evidence is not in 
 
 ## prompts/S3-21.wrapper.txt
 
-SHA-256: 0a7053d8aacdb9fa1673b7a17e2d273432c39fbabb34a550dde4b85fefa59c43
+SHA-256: a0b3611bbb49eaca740852d13fdca28ab63261847cba2d1f835cebc5c399d5ae
 
 ````text
     t0 = time.time(); head = "MISSING FIELDS: " + ", ".join(missing) + "\n\n"
-    r = db._api_request("POST", f"/serving-endpoints/{endpoint}/invocations", payload={"messages": [{"role": "user", "content": BRIEF + "\n\n" + head + "=== PAPER EXCERPTS START ===\n" + text + "\n=== PAPER EXCERPTS END ==="}], "max_tokens": max_tokens})
+    r = <ENDPOINT_CLIENT>.post(endpoint, payload={"messages": [{"role": "user", "content": BRIEF + "\n\n" + head + "=== PAPER EXCERPTS START ===\n" + text + "\n=== PAPER EXCERPTS END ==="}], "max_tokens": max_tokens})
 ````
 
 ## prompts/S3-22.txt
@@ -2844,15 +2844,15 @@ Use the journal and issn_l strings exactly as given in the batch so the rows joi
 
 ## prompts/S3-23.user.txt
 
-SHA-256: c0e33c478175b2f5204bafc46131900d7fb9a03943cc06de2c1366fce415df95
+SHA-256: e496b8ee32fbf0f5c8fe408b0bafec3bce3654ad7cde9c6eb9be2ba8728a35dd
 
 ````text
-Read the brief at <PROJECT_ROOT>/HSQC-additional/license-tiers/Scripts/brief_journal_policy.md and follow it exactly for the journals listed in <PROJECT_ROOT>/HSQC-additional/license-tiers/Runs/journal_policy/batch_000.tsv (tab-separated: journal, issn_l, publisher, size). Use WebSearch and WebFetch to read each journal's or publisher's own licence / open-access policy page (or DOAJ). Skip rows whose journal is the literal string "unknown". Write the result as a tab-separated file with NO header, one line per journal, columns exactly: journal, issn_l, publisher, fully_oa, default_license, since_year, confidence, policy_url, evidence, notes — to <PROJECT_ROOT>/HSQC-additional/license-tiers/Runs/journal_policy/result_000.tsv (use the journal and issn_l strings exactly as given in the batch; no tabs or newlines inside a field). Do not guess: if a page cannot be read, report fully_oa "unknown", default_license "unknown", confidence "low". Do not write anywhere else. Final reply: one line with the number of journals written and how many are high confidence.
+Read the brief at <LICENCE_ROOT>/Scripts/brief_journal_policy.md and follow it exactly for the journals listed in <LICENCE_ROOT>/Runs/journal_policy/batch_000.tsv (tab-separated: journal, issn_l, publisher, size). Use WebSearch and WebFetch to read each journal's or publisher's own licence / open-access policy page (or DOAJ). Skip rows whose journal is the literal string "unknown". Write the result as a tab-separated file with NO header, one line per journal, columns exactly: journal, issn_l, publisher, fully_oa, default_license, since_year, confidence, policy_url, evidence, notes — to <LICENCE_ROOT>/Runs/journal_policy/result_000.tsv (use the journal and issn_l strings exactly as given in the batch; no tabs or newlines inside a field). Do not guess: if a page cannot be read, report fully_oa "unknown", default_license "unknown", confidence "low". Do not write anywhere else. Final reply: one line with the number of journals written and how many are high confidence.
 ````
 
 ## prompts/S3-24.system.txt
 
-SHA-256: 5d3b18d934b4f3e553e19bfe41dcb92b1c60b5ab0aab2febb6bcdc7646984514
+SHA-256: da1dfd6e2860bfe37e745881e731dc11ad40e69216053675cebeeb77a5459240
 
 ````text
 # Brief for a structure-reading subagent (Extraction stage 02, role structure_reader)
@@ -2860,11 +2860,11 @@ SHA-256: 5d3b18d934b4f3e553e19bfe41dcb92b1c60b5ab0aab2febb6bcdc7646984514
 You read drawn chemical structures from cropped images and write SMILES. You are one of several readers
 running in parallel; your unit list (doc_ids) is in the task message. Work document by document.
 You are the only structure reader (AdaptMol confirmation and the drawing tool were dropped, DECISIONS
-D-mega-2). Turn economy (cost rule, 2026-10-24): this brief is your system prompt; never read it from disk.
+D-prod-2). Turn economy (cost rule, 2026-10-24): this brief is your system prompt; never read it from disk.
 For each document, read all of its crops and its page text in ONE turn (parallel Read calls) and write its
 TSV in ONE turn. Never re-read a file, never list directories.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Extraction`
+Root: `<EXTRACTION_ROOT>/Extraction`
 
 ## Inputs per document `<doc_id>`
 
@@ -2912,7 +2912,7 @@ Do not edit any other file. Do not run Python. Do not read other documents' crop
 
 ## prompts/S3-24.user.txt
 
-SHA-256: bd8126c4d883a741fbb4f167c6f9c08359d07fbbf34bf37f72889e3cc4b664c4
+SHA-256: f462d5d0d593d97e82037c79492012af4813584e7babbb4f8ea9681d5d95782c
 
 ````text
             msg = [f"# Task {bid}", "", f"Role: {role}" + (f" (MODE: {mode})" if mode else ""), f"Model: {cfg['model']}"]
@@ -2920,7 +2920,7 @@ SHA-256: bd8126c4d883a741fbb4f167c6f9c08359d07fbbf34bf37f72889e3cc4b664c4
                 msg.append(f"Brief: {ROOT / cfg['brief']} is already loaded as your system prompt; follow it exactly and do not read it from disk.")
             else:
                 msg.append(f"Brief (read it first, follow it exactly): {ROOT / cfg['brief']}")
-            # Mega run 2026-10-24 (per-journal learning): EXTRACTION_JOURNAL_NOTE names a journal note file written after
+            # Production run 2026-10-24 (per-journal learning): EXTRACTION_JOURNAL_NOTE names a journal note file written after
             # the first shard of that journal was reviewed; the agent reads it after the brief. Unset or absent = no line.
             jn = os.environ.get("EXTRACTION_JOURNAL_NOTE", "").strip()
             if jn and Path(jn).is_file():
@@ -3496,7 +3496,7 @@ SHA-256: 4096b16fb8338a76f14565eb7fa01f253ea8c11671cd3db24dc7ea31726d56a2
 
 ## prompts/S3-30.system.txt
 
-SHA-256: e3a8cf920d326af00542ca83ab11852152693fc5dc244330fbe65df41b1ca183
+SHA-256: 1788a6f03961e8704bbb450ef56fe8b025fb8c442d5d795b94ba3d2a76e325de
 
 ````text
 # Brief for a structure-reading subagent (step 05b)
@@ -3505,7 +3505,7 @@ You read drawn chemical structures and write SMILES. You are one of several read
 paper list is in the task message. Work paper by paper. Do not run Python. Do not edit any file other than the
 TSVs you are asked to write.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images`
+Root: `<IMAGE_ROUTE_ROOT>`
 
 ## Inputs per paper `<PMCID>`
 
@@ -3571,10 +3571,10 @@ not read other papers' pages or crops.
 
 ## prompts/S3-30.user.txt
 
-SHA-256: 7ca3d63f17e92ffac0889d001f113587a90d3b784db91744ec737399efe4b9a9
+SHA-256: 479ee0cf2cb390f1d1dbdf76621f4223c90cc9e8395284eea258a18f9f00bee5
 
 ````text
-You are a structure reader for the project at <PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images. Read the brief first: Scripts/05b_structure_reader_brief.md (inputs, output TSV format, rules; follow it exactly).
+You are a structure reader for the project at <IMAGE_ROUTE_ROOT>. Read the brief first: Scripts/05b_structure_reader_brief.md (inputs, output TSV format, rules; follow it exactly).
 Your task list is Outputs/vision_structures/batches/batch_NNN.tsv. Work paper by paper. Only the listed (pmcid, compound_label) pairs need a structure (plus any scaffold row an R-group compound needs), but read every drawn structure on the pages you open so you can tell the compounds apart.
 Where to look, in order: (1) page renders Outputs/figures/structure_pages/<PMCID>_*_p<N>.png; (2) DECIMER crops Outputs/crops_structures/<PMCID>/*.png; (3) full-page renders of every PDF of the paper at Outputs/figures/pdf_pages/<PMCID>/<pdf stem>_p<N>.png (main text <PMCID>.1_p<N>.png, every page; supplementary PDFs the first 15 pages). Never open a PDF with the Read tool: there is no PDF renderer on this machine. If a structure sits beyond page 15 of a supplementary PDF, write the row with an empty smiles and notes = needs_si_page_render:<pdf stem>.
 Check each SMILES against formula_in_paper by counting atoms; on a mismatch re-read the drawing and record the mismatch in notes, never alter the drawing to fit. Transcribe drawn wedge/hash stereo as @/@@ where you can read it; leave undrawn centres unspecified.
@@ -3601,11 +3601,11 @@ Your system prompt is the structure-reader brief (inputs, output TSV format, rul
 
 ## prompts/S3-30.user_v01.txt
 
-SHA-256: 861486aa8b476959406ca8671e49422e87f2060c66384a0e22944404c3aa5978
+SHA-256: 760822eb3c1a48095cb5ba04ac3ae089cfa40f6c87c1c41dc470d7ea7039a25d
 
 ````text
-You are a structure reader for the project at <PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images. This is a benchmark/driver run with its own run root: every `Outputs/...` path in the brief is under <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega (not under the project root). `Scripts/` stays under the project root <PROJECT_ROOT>/HSQC-DB-POC/Input/HSQC-DB-POC-From-Images. Do not run Python. Do not edit any file other than the TSVs you are asked to write. Read the brief first: Scripts/05b_structure_reader_brief.md (inputs, output TSV format, rules; follow it exactly).
-Your task list is <PROJECT_ROOT>/HSQC-DB-POC/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/vision_structures/batches/batch_000.tsv. Work paper by paper. Only the listed (pmcid, compound_label) pairs need a structure (plus any scaffold row an R-group compound needs), but read every drawn structure on the pages you open so you can tell the compounds apart.
+You are a structure reader for the project at <IMAGE_ROUTE_ROOT>. This is a benchmark/driver run with its own run root: every `Outputs/...` path in the brief is under <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega (not under the project root). `Scripts/` stays under the project root <IMAGE_ROUTE_ROOT>. Do not run Python. Do not edit any file other than the TSVs you are asked to write. Read the brief first: Scripts/05b_structure_reader_brief.md (inputs, output TSV format, rules; follow it exactly).
+Your task list is <EXTRACTION_ROOT>/Extraction/Runs/A/image-hsqc__ACS-Omega/Outputs/vision_structures/batches/batch_000.tsv. Work paper by paper. Only the listed (pmcid, compound_label) pairs need a structure (plus any scaffold row an R-group compound needs), but read every drawn structure on the pages you open so you can tell the compounds apart.
 Where to look, in order: (1) page renders Outputs/figures/structure_pages/<PMCID>_*_p<N>.png; (2) DECIMER crops Outputs/crops_structures/<PMCID>/*.png; (3) full-page renders of every PDF of the paper at Outputs/figures/pdf_pages/<PMCID>/<pdf stem>_p<N>.png (main text <PMCID>.1_p<N>.png, every page; supplementary PDFs the first 15 pages). Never open a PDF with the Read tool: there is no PDF renderer on this machine. If a structure sits beyond page 15 of a supplementary PDF, write the row with an empty smiles and notes = needs_si_page_render:<pdf stem>.
 Check each SMILES against formula_in_paper by counting atoms; on a mismatch re-read the drawing and record the mismatch in notes, never alter the drawing to fit. Transcribe drawn wedge/hash stereo as @/@@ where you can read it; leave undrawn centres unspecified.
 Write one TSV per paper to Outputs/vision_structures/<PMCID>.tsv with the exact header from the brief (pmcid, page, crop, compound_label, smiles, notes), tab-separated, LF line endings. If the file already exists, append rows without repeating the header. Do not run Python; write with the Write tool or a Bash heredoc. Keep scratch notes in your own scratchpad directory. Do not edit any other file.
@@ -3794,10 +3794,10 @@ SHA-256: 316915cb12c0d72dc55fc024b2b695026fe142efb22a31d75d7d81e5d0fb508f
 
 ## prompts/S3-35.txt
 
-SHA-256: a363c5a1e15c2e7727e9db81b72662fd48a7c4e1999720aa3888f4ab53d34f40
+SHA-256: 7d21c60ab7f943468a0300fd643d04a333651577e335af57cc860078c66f72c4
 
 ````text
-Blind precision check for a literature classifier. File: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/relabel_classifier-only_sample200.tsv (tab-separated; header; columns doi, journal, year, source_feed, old_label, new_label, reasons, title, abstract). Judge ONLY data rows 1-100 (the first 100 rows after the header). Use the title and abstract only (no web access needed; do not fetch anything). Python if needed: <PROJECT_ROOT>/.venv-1/bin/python -I. Do not edit any file except your output.
+Blind precision check for a literature classifier. File: <HARVESTER_ROOT>/logs/rescope-20261031/relabel_classifier-only_sample200.tsv (tab-separated; header; columns doi, journal, year, source_feed, old_label, new_label, reasons, title, abstract). Judge ONLY data rows 1-100 (the first 100 rows after the header). Use the title and abstract only (no web access needed; do not fetch anything). Python if needed: <PYTHON> -I. Do not edit any file except your output.
 
 Question per paper: is this a PLANT natural-product chemistry paper in which compounds were isolated (or purified) from a plant / plant part / plant-derived material and their structures were identified or assigned, so the full text very likely contains 1H/13C NMR data (tables, text or SI) for named compounds? Known compounds count as yes; the paper does NOT need to report new compounds.
 
@@ -3808,19 +3808,19 @@ Verdict codes (pick exactly one):
 - NO_NOT_ISOLATION: plant source but no compound isolation (extract bioactivity / pharmacology, nanoparticles, analytical profiling or quantification, agronomy, genetics, polysaccharide bulk characterisation, reviews).
 - NO_OTHER: anything else (state why).
 
-Write <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/precision_pass1_rows001-100.tsv with columns row (1-100), doi, verdict, reason (<= 15 words). Then a second pass: re-read 20 of your own verdicts chosen at random (seed them with Python random.seed(1)) and confirm or correct them; record corrections.
+Write <HARVESTER_ROOT>/logs/rescope-20261031/precision_pass1_rows001-100.tsv with columns row (1-100), doi, verdict, reason (<= 15 words). Then a second pass: re-read 20 of your own verdicts chosen at random (seed them with Python random.seed(1)) and confirm or correct them; record corrections.
 
 Final answer (under 150 words): counts per verdict, precision = (YES + LIKELY) / 100, the main failure patterns with 2-3 example DOIs each, and the number of second-pass corrections.
 ````
 
 ## prompts/S3-36.txt
 
-SHA-256: 68d98b0f4dff139db27c78f02e9d4bb899ef937f99bcd06c75d02181cccec279
+SHA-256: 52f459ab655209c2891381c1096595922e8e928362577ea3a9e871c07678316c
 
 ````text
 Blind precision check of 200 literature records. Judge each record only from the text given to you. Do not open any other file in the project, and especially not post68_sample200_key.tsv, candidates.tsv, or any precision_pass* file: they would unblind you. Do not use the network. Do not read files whose names contain key, token or secret, apart from the input file below.
 
-Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/post68_sample200_blind.tsv. It is tab-separated with columns row, doi, journal, year, title, abstract, and has 200 rows. The abstract is empty for about 92 rows; judge those from the title and journal.
+Input: <HARVESTER_ROOT>/logs/rescope-20261031/post68_sample200_blind.tsv. It is tab-separated with columns row, doi, journal, year, title, abstract, and has 200 rows. The abstract is empty for about 92 rows; judge those from the title and journal.
 
 Question for each record: is this a paper the owner wants in an HSQC NMR literature collection on plant natural products? The scope is:
 - In scope: primary research articles or preprints reporting compounds isolated or characterised from plants (any plant organ, plant extract, plant cell culture, or plant-derived crude drug), with structures assigned by NMR. Known (previously reported) compounds count; they do not have to be new. Papers whose main topic is a bioassay still count if they isolate and identify plant compounds.
@@ -3833,7 +3833,7 @@ Verdict codes, exactly one per row:
 - NO_NOT_ISOLATION: plant-related, but no isolation and structure work (synthesis, pharmacology of a known compound, profiling only, agronomy, etc.).
 - NO_OTHER: out of scope for another reason (review, erratum, not natural products at all, etc.).
 
-Write the output file <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/precision_post68_rows001-200.tsv. It is tab-separated with Unix line endings, has the header `row	doi	verdict	reason`, and has exactly 200 data rows in input order. The reason is at most 12 words; say "title only" when there was no abstract.
+Write the output file <HARVESTER_ROOT>/logs/rescope-20261031/precision_post68_rows001-200.tsv. It is tab-separated with Unix line endings, has the header `row	doi	verdict	reason`, and has exactly 200 data rows in input order. The reason is at most 12 words; say "title only" when there was no abstract.
 
 Work in batches of about 25 rows so you read every row. When done, verify that the file has 201 lines and that every verdict is one of the five codes. Then reply with only these:
 - the count per verdict;
@@ -3844,12 +3844,12 @@ Work in batches of about 25 rows so you read every row. When done, verify that t
 
 ## prompts/S3-37.txt
 
-SHA-256: eeed86417edd86d81f13c6a095c71cd8c699e8404a348e1bed0b8b8da596a60f
+SHA-256: dea2a095a2f2f934a4df31bfd52d75e43bdc13ec1e690d7bd574e1c3a4d49702
 
 ````text
 You are labelling 200 scientific papers, blind, for a literature-harvesting project. Read-only task except for one output file.
 
-Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/prevj_noplant_sample200_blind.tsv (tab-separated; columns row, doi, journal, year, title, abstract). Read it with the Read tool in chunks (offset/limit). Do not open any other file in that folder.
+Input: <HARVESTER_ROOT>/logs/rescope-20261031/prevj_noplant_sample200_blind.tsv (tab-separated; columns row, doi, journal, year, title, abstract). Read it with the Read tool in chunks (offset/limit). Do not open any other file in that folder.
 
 Question for each row: is this a paper that isolates and structurally characterises compounds from a PLANT (land plants, including seaweed-free algae? no: count only land plants, ferns, mosses, liverworts; do NOT count marine organisms, algae, fungi, endophytic fungi, lichens' fungal partner, bacteria, actinomycetes, insects, animals or humans), where NMR-based structure elucidation of isolated natural products is likely? Known compounds count; the compounds do not need to be new. Synthesis papers, medicinal-chemistry analogue series, metabolomics/profiling without isolation, pharmacology on a purchased compound, reviews, and method papers are not isolation papers.
 
@@ -3860,17 +3860,17 @@ Verdict codes (exactly one per row):
 - NO_NOT_ISOLATION: no isolation of compounds (synthesis, analogue series, assay, profiling, review, method, computational).
 - NO_OTHER: anything else that is clearly not in scope (say why).
 
-Write <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/precision_prevj_noplant_rows001-200.tsv with LF line endings, header `row	doi	verdict	reason`, one line per row (200 lines plus header), reason under 120 characters, no tabs inside cells. Judge from the title and abstract only; do not search the web. Then reply with only the verdict counts (YES, LIKELY, NO_NONPLANT, NO_NOT_ISOLATION, NO_OTHER) and the number of rows written. Do not guess counts: count from your file with a shell command.
+Write <HARVESTER_ROOT>/logs/rescope-20261031/precision_prevj_noplant_rows001-200.tsv with LF line endings, header `row	doi	verdict	reason`, one line per row (200 lines plus header), reason under 120 characters, no tabs inside cells. Judge from the title and abstract only; do not search the web. Then reply with only the verdict counts (YES, LIKELY, NO_NONPLANT, NO_NOT_ISOLATION, NO_OTHER) and the number of rows written. Do not guess counts: count from your file with a shell command.
 ````
 
 ## prompts/S3-38.txt
 
-SHA-256: 81c9a524115cd48efb44efdd9af4f8a5e2a728730bb1045861fc0d7ff743a94f
+SHA-256: 2b4d6935079635027b55dc0d279af8d6f7bd377f1f935f4b69b6b69aa9a636ee
 
 ````text
 You are labelling 200 scientific papers, blind, for a literature-harvesting project. Read-only task except for one output file.
 
-Input: <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/post69_sample200_blind.tsv (tab-separated; columns row, doi, journal, year, title, abstract; about half the rows have no abstract). Read it with the Read tool in chunks (offset/limit). Do not open any other file in that folder.
+Input: <HARVESTER_ROOT>/logs/rescope-20261031/post69_sample200_blind.tsv (tab-separated; columns row, doi, journal, year, title, abstract; about half the rows have no abstract). Read it with the Read tool in chunks (offset/limit). Do not open any other file in that folder.
 
 Question for each row: is this a paper that isolates and structurally characterises compounds from a PLANT (land plants, ferns, mosses, liverworts, including plant material bought as a crude drug), where NMR-based structure elucidation of isolated natural products is likely? Known compounds count; the compounds do not need to be new. Do NOT count marine organisms, algae, fungi (including endophytic fungi), lichens, bacteria, actinomycetes, insects, animals or humans as plants. Synthesis papers, medicinal-chemistry analogue series, metabolomics or profiling without isolation, pharmacology on a purchased pure compound, reviews and method papers are not isolation papers.
 
@@ -3881,7 +3881,7 @@ Verdict codes (exactly one per row):
 - NO_NOT_ISOLATION: no isolation of compounds (synthesis, analogue series, assay, profiling, review, method, computational).
 - NO_OTHER: anything else clearly not in scope (say why).
 
-Write <PROJECT_ROOT>/HSQC-Closed-Access-Harvester/logs/rescope-20261031/precision_post69_rows001-200.tsv with LF line endings, header `row	doi	verdict	basis	reason`, one line per row (200 lines plus header). basis = `abstract` if the row had an abstract, else `title`. Reason under 120 characters, no tabs inside cells. Judge from the title and abstract only; do not search the web. Then reply with only: the verdict counts overall, the verdict counts for basis=abstract and for basis=title, and the number of rows written. Count from your file with a shell command; do not guess.
+Write <HARVESTER_ROOT>/logs/rescope-20261031/precision_post69_rows001-200.tsv with LF line endings, header `row	doi	verdict	basis	reason`, one line per row (200 lines plus header). basis = `abstract` if the row had an abstract, else `title`. Reason under 120 characters, no tabs inside cells. Judge from the title and abstract only; do not search the web. Then reply with only: the verdict counts overall, the verdict counts for basis=abstract and for basis=title, and the number of rows written. Count from your file with a shell command; do not guess.
 ````
 
 ## prompts/S3-39.txt
@@ -4296,30 +4296,30 @@ Read each prose file at most once; use offset/limit in the same turn only if the
 
 ## prompts/S3-44.user2.txt
 
-SHA-256: 03dcb99a1e5b11c47528278c8e43f8052464ec67681501b0e37f731eae94ed4c
+SHA-256: 0a238612a0dbf53d32b6788b5733ff224d4e3efac03a5fb2585477f89b3bd365
 
 ````text
 You are adjudicator 1 in a blind check of automated HSQC pair extraction from natural-product papers. Use only the Read and Write tools. Do not run Bash or Python. Do not read any file other than the two named here and the prose files listed inside the sample.
 
-1. Read the brief: <PROJECT_ROOT>/HSQC-DB-POC/Route-C-Text/Scripts/briefs/adjudication_brief.md. Follow it exactly.
-2. Read the sample: <TMP>/adjudication/sample.tsv (60 rows, 13 distinct prose files; the prose files are under <PROJECT_ROOT>/HSQC-DB-POC/Route-C-Text/Runs/chunk42/prose/). Read each prose file once, in full.
+1. Read the brief: <EXTRACTION_ROOT>/Route-C-Text/Scripts/briefs/adjudication_brief.md. Follow it exactly.
+2. Read the sample: <TMP>/adjudication/sample.tsv (60 rows, 13 distinct prose files; the prose files are under <EXTRACTION_ROOT>/Route-C-Text/Runs/chunk42/prose/). Read each prose file once, in full.
 3. Judge every row on the prose alone, per the brief's CORRECT / WRONG / UNSURE rules. Be strict about rule 2 (both shift values must be printed in that prose file and attributed to the same carbon position of the labelled compound) and rule 3 (the carbon must be protonated).
-4. Write exactly one file: <PROJECT_ROOT>/HSQC-DB-POC/Route-C-Text/Runs/cmp_opus_chunk42/tables_O/adjudication_agent1.tsv with the header and columns the brief specifies, one row per adj_id in the sample's order, tab-separated, no extra columns, no quotes.
+4. Write exactly one file: <EXTRACTION_ROOT>/Route-C-Text/Runs/cmp_opus_chunk42/tables_O/adjudication_agent1.tsv with the header and columns the brief specifies, one row per adj_id in the sample's order, tab-separated, no extra columns, no quotes.
 
 Reply with: the count of CORRECT / WRONG / UNSURE, and the three adj_ids you found hardest, with one line each on why.
 ````
 
 ## prompts/S3-44.user3.txt
 
-SHA-256: c5bc6677e682f93c7f5a3f3a61102752eef37d4878ff3f53de770e33604a3785
+SHA-256: d7941eceeeb22c86995b5ac5a14bb885e2c58e3de3d15d88934ef3b87aab1c62
 
 ````text
 You are adjudicator 2 in a blind check of automated HSQC pair extraction from natural-product papers. Use only the Read and Write tools. Do not run Bash or Python. Do not read any file other than the two named here and the prose files listed inside the sample.
 
-1. Read the brief: <PROJECT_ROOT>/HSQC-DB-POC/Route-C-Text/Scripts/briefs/adjudication_brief.md. Follow it exactly.
-2. Read the sample: <TMP>/adjudication/sample.tsv (60 rows, 13 distinct prose files; the prose files are under <PROJECT_ROOT>/HSQC-DB-POC/Route-C-Text/Runs/chunk42/prose/). Read each prose file once, in full.
+1. Read the brief: <EXTRACTION_ROOT>/Route-C-Text/Scripts/briefs/adjudication_brief.md. Follow it exactly.
+2. Read the sample: <TMP>/adjudication/sample.tsv (60 rows, 13 distinct prose files; the prose files are under <EXTRACTION_ROOT>/Route-C-Text/Runs/chunk42/prose/). Read each prose file once, in full.
 3. Judge every row on the prose alone, per the brief's CORRECT / WRONG / UNSURE rules. Be strict about rule 2 (both shift values must be printed in that prose file and attributed to the same carbon position of the labelled compound) and rule 3 (the carbon must be protonated).
-4. Write exactly one file: <PROJECT_ROOT>/HSQC-DB-POC/Route-C-Text/Runs/cmp_opus_chunk42/tables_O/adjudication_agent2.tsv with the header and columns the brief specifies, one row per adj_id in the sample's order, tab-separated, no extra columns, no quotes.
+4. Write exactly one file: <EXTRACTION_ROOT>/Route-C-Text/Runs/cmp_opus_chunk42/tables_O/adjudication_agent2.tsv with the header and columns the brief specifies, one row per adj_id in the sample's order, tab-separated, no extra columns, no quotes.
 
 Reply with: the count of CORRECT / WRONG / UNSURE, and the three adj_ids you found hardest, with one line each on why.
 ````

@@ -10,7 +10,7 @@ unit, read every input file in ONE turn (parallel Read calls: the packet JSON, t
 PNG and `.txt` files together) and write every output file in ONE turn (parallel Write calls). Never re-read
 a file, never list directories, never open pages that are not `is_table_page: true`.
 
-Root: `<PROJECT_ROOT>/HSQC-DB-POC/Extraction` (the task message may name
+Root: `<EXTRACTION_ROOT>/Extraction` (the task message may name
 another output root; file paths below are relative to that output root).
 
 ## For each packet `Outputs/packets/<doc_id>.json`
